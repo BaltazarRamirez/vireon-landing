@@ -1,6 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import camposPedidos from "../../assets/projects/campos-pedidos.jpg";
-import llorensResumen from "../../assets/projects/llorens-resumen.jpg";
 import neumaconDashboard from "../../assets/projects/neumacon-dashboard.jpg";
 import sazonDashboard from "../../assets/projects/sazon-dashboard.jpg";
 import vidaplenaDashboard from "../../assets/projects/vidaplena-dashboard.jpg";
@@ -12,7 +11,6 @@ const NeumaconDemo = lazy(() => import("../demos/neumacon/NeumaconDemo"));
 const LaSazonDemo = lazy(() => import("../demos/lasazon/LaSazonDemo"));
 const VidaPlenaDemo = lazy(() => import("../demos/vidaplena/VidaPlenaDemo"));
 const CamposDemo = lazy(() => import("../demos/campos/CamposDemo"));
-const LlorensDemo = lazy(() => import("../demos/llorens/LlorensDemo"));
 
 // Vitrina del producto, al estilo de linear.app: una ventana grande con el
 // sistema y pestañas para cambiar de rubro. Los rubros con `Demo` muestran la
@@ -23,7 +21,6 @@ const SYSTEMS = [
   { id: "salud", tab: "Salud", client: "Vida Plena", detail: "Pacientes, turnos y obras sociales", image: vidaplenaDashboard, url: "vidaplena", Demo: VidaPlenaDemo },
   { id: "gastronomia", tab: "Gastronomía", client: "La Sazón", detail: "Caja, stock por receta y compras", image: sazonDashboard, url: "lasazon", Demo: LaSazonDemo },
   { id: "distribucion", tab: "Distribución", client: "Campos de Trigo", detail: "Pedidos, producción y entregas", image: camposPedidos, url: "camposdetrigo", Demo: CamposDemo },
-  { id: "energia", tab: "Energía", client: "Llorens Group", detail: "Facturación y stock por estación", image: llorensResumen, url: "llorens", Demo: LlorensDemo },
 ];
 
 function ProductShowcase() {

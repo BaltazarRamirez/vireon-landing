@@ -4,7 +4,7 @@
 //   llorens pexels/13065697 · molinos pexels/12377482
 //   campos pexels/30918892 · totem 1776763018821-8feeaeeee0a5
 //   vidaplena 1630226040750-d934f017f0e4 · neumacon 1599082267768-4815b2ea6bd2
-//   lasazon 1541557435984-1c79685a082b
+//   lasazon pexels/31650312
 import photoCampos from "../assets/cases/campos.jpg";
 import photoLaSazon from "../assets/cases/lasazon.jpg";
 import photoLlorens from "../assets/cases/llorens.jpg";

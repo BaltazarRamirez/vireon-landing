@@ -18,7 +18,6 @@ const INDUSTRIES = [
   "Logística",
   "Industria",
   "Agro",
-  "Energía",
   "Construcción",
   "Automotriz",
   "Educación",
