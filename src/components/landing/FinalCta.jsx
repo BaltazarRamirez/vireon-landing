@@ -23,11 +23,11 @@ function FinalCta() {
       <div className="border-t border-white/10 pt-12 sm:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20">
           <div>
-            <h2 className="reveal max-w-xl text-[2.1rem] leading-[1.08] font-semibold tracking-[-0.045em] text-white sm:text-5xl">
-              Escribinos y lo vemos
+            <h2 className="reveal text-[4.2rem] leading-[0.92] font-semibold tracking-[-0.065em] text-white sm:text-[7rem] lg:text-[7.5rem] xl:text-[8.5rem]">
+              Escribinos
               <span className="text-blue-500">.</span>
             </h2>
-            <p className="reveal mt-5 max-w-lg text-[15px] leading-7 text-zinc-400 sm:text-base sm:leading-8">
+            <p className="reveal mt-7 max-w-lg text-[15px] leading-7 text-zinc-400 sm:text-base sm:leading-8">
               Contanos cómo trabaja el local hoy: pedidos, caja, stock, turnos.
               Respondemos por WhatsApp. Si hace falta un sistema, coordinamos
               una llamada. Si no hace falta, también te lo decimos.
