@@ -8,14 +8,14 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "remotion": "remotion studio remotion/index.js",
-    "remotion:render": "remotion render remotion/index.js VireonStory out/vireon-story.mp4",
-    "remotion:render:molinos": "remotion render remotion/index.js MolinosStory out/molinos-story.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
-    "remotion:render:talk": "remotion render remotion/index.js VireonTalk out/vireon-talk.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
-    "remotion:render:green": "remotion render remotion/index.js GreenScreenBroll out/vireon-green-broll.mp4 --crf=1 --x264-preset=slow",
-    "remotion:still:molinos-bg": "remotion still remotion/index.js MolinosBg out/molinos-bg.png --scale=2",
-    "remotion:render:vidaplena": "remotion render remotion/index.js VidaPlenaStory out/vidaplena-story.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
-    "remotion:still:vidaplena": "remotion still remotion/index.js VidaPlenaStory out/vidaplena-story.png --frame=560 --scale=1"
+    "remotion": "remotion studio remotion/index.js --public-dir=remotion/public",
+    "remotion:render": "remotion render remotion/index.js --public-dir=remotion/public VireonStory out/vireon-story.mp4",
+    "remotion:render:molinos": "remotion render remotion/index.js --public-dir=remotion/public MolinosStory out/molinos-story.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
+    "remotion:render:talk": "remotion render remotion/index.js --public-dir=remotion/public VireonTalk out/vireon-talk.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
+    "remotion:render:green": "remotion render remotion/index.js --public-dir=remotion/public GreenScreenBroll out/vireon-green-broll.mp4 --crf=1 --x264-preset=slow",
+    "remotion:still:molinos-bg": "remotion still remotion/index.js --public-dir=remotion/public MolinosBg out/molinos-bg.png --scale=2",
+    "remotion:render:vidaplena": "remotion render remotion/index.js --public-dir=remotion/public VidaPlenaStory out/vidaplena-story.mp4 --scale=2 --crf=1 --x264-preset=slow --color-space=bt709",
+    "remotion:still:vidaplena": "remotion still remotion/index.js --public-dir=remotion/public VidaPlenaStory out/vidaplena-story.png --frame=560 --scale=1"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

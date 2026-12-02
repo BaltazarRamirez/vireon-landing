@@ -23,3 +23,7 @@ out
 *.njsproj
 *.sln
 *.sw?
+
+# Material crudo de video para Remotion (pesado, no va al repo ni al deploy)
+remotion/public/*.mp4
+remotion/public/*.mov

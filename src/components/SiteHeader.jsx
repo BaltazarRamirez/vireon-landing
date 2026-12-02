@@ -52,6 +52,14 @@ function SiteHeader({ onSectionNav }) {
 
   const closeMenu = () => setMenuOpen(false);
 
+  // Cerrar el menú al cambiar de ruta: se ajusta el estado durante el render
+  // (patrón recomendado por React) en lugar de un effect que re-renderiza.
+  const [menuPath, setMenuPath] = useState(location.pathname);
+  if (menuPath !== location.pathname) {
+    setMenuPath(location.pathname);
+    setMenuOpen(false);
+  }
+
   useMotionValueEvent(scrollY, "change", (value) => {
     setCompact(value > 28);
   });
@@ -95,9 +103,6 @@ function SiteHeader({ onSectionNav }) {
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    closeMenu();
-  }, [location.pathname]);
 
   const handleSectionClick = (event, id) => {
     event.preventDefault();
