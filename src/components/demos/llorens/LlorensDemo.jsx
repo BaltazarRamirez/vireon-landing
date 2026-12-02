@@ -306,7 +306,7 @@ function LlorensDemo() {
           <Fuel className="size-4 text-white" />
         </div>
         <p className="font-bold text-white">Llorens Combustibles</p>
-        <span className="mx-auto rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-blue-950">Demo · datos ficticios</span>
+        <span className="flex-1" />
         <p className="text-sm text-white">Administrador</p>
       </header>
 
