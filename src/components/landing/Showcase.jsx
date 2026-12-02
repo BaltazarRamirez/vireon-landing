@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { clients } from "../../data/clients";
 import { featuredProjects, flagshipProject } from "../../data/projects";
 import { projectScreens } from "../../data/screens";
 import { useReveal } from "../../hooks/useReveal";
@@ -14,17 +15,55 @@ function coverOf(project) {
   return project.photo || project.gallery?.[0]?.src || null;
 }
 
-function CaseText({ eyebrow, name, tagline, large = false }) {
+// Logo del cliente: el de src/data/clients.js (el mismo de la franja de logos,
+// ej. Neumacon solo la palabra + Pirelli); si no está, el `image` del proyecto.
+function logoOf(project) {
+  const client = clients.find((item) => item.projectId === project.id);
+  return client ?? { logo: project.image, name: project.name };
+}
+
+// Logo (PNG transparente, sin placa), a la par del nombre del caso.
+function CaseLogo({ client, large = false }) {
+  if (!client?.logo) return null;
+  return (
+    <span
+      className={`flex shrink-0 flex-col items-end justify-center gap-1 ${large ? "h-14 sm:h-[4.5rem]" : "h-14 sm:h-16"}`}
+    >
+      <img
+        src={client.logo}
+        alt={`Logo de ${client.name}`}
+        loading="lazy"
+        decoding="async"
+        className={`w-auto object-contain ${client.partner ? "h-3.5 max-w-[7rem] sm:h-4" : large ? "h-12 max-w-[9rem] sm:h-16 sm:max-w-[10rem]" : "h-12 max-w-[8.5rem] sm:h-14"}`}
+      />
+      {client.partner && (
+        <img
+          src={client.partner.logo}
+          alt={client.partner.label}
+          title={client.partner.label}
+          loading="lazy"
+          decoding="async"
+          className="h-2.5 w-auto"
+        />
+      )}
+    </span>
+  );
+}
+
+function CaseText({ eyebrow, name, tagline, logo, large = false }) {
   return (
     <div className="relative">
       <p className="text-[11px] font-medium tracking-[0.18em] text-zinc-400 uppercase">{eyebrow}</p>
-      <h3
-        className={`mt-2 font-semibold tracking-[-0.04em] text-white ${
-          large ? "text-3xl sm:text-5xl" : "text-2xl sm:text-3xl"
-        }`}
-      >
-        {name}
-      </h3>
+      <div className="mt-3 flex items-center gap-4">
+        <CaseLogo client={logo} large={large} />
+        <h3
+          className={`min-w-0 font-semibold tracking-[-0.04em] text-white ${
+            large ? "text-3xl sm:text-5xl" : "text-2xl sm:text-3xl"
+          }`}
+        >
+          {name}
+        </h3>
+      </div>
       <p className={`mt-3 max-w-lg leading-6 text-zinc-300 ${large ? "text-[15px] sm:text-base" : "text-[14px]"}`}>
         {tagline}
       </p>
@@ -83,7 +122,7 @@ function ImageCard({ project, onOpen, wide = false }) {
         <div className="absolute inset-0 hidden bg-gradient-to-t from-black via-black/50 to-transparent sm:block" />
       </div>
       <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8">
-        <CaseText eyebrow={project.category} name={project.name} tagline={project.tagline} large={wide} />
+        <CaseText eyebrow={project.category} name={project.name} tagline={project.tagline} logo={logoOf(project)} large={wide} />
       </div>
     </button>
   );

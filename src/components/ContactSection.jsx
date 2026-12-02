@@ -22,8 +22,8 @@ const contactChannels = [
     id: "email",
     label: "Email",
     detail: "Para brief o consultas",
-    href: "mailto:balturamirez1@gmail.com",
-    value: "balturamirez1@gmail.com",
+    href: "mailto:contacto@vireondev.com",
+    value: "contacto@vireondev.com",
   },
 ];
 

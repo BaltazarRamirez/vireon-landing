@@ -5,7 +5,7 @@ import { WHATSAPP_URL } from "../WhatsAppFloat";
 const LINES = [
   { label: "WhatsApp", value: "Escribir ahora", href: WHATSAPP_URL, external: true },
   { label: "Teléfono", value: "+54 3865 45-4534", href: "tel:+543865454534" },
-  { label: "Email", value: "balturamirez1@gmail.com", href: "mailto:balturamirez1@gmail.com" },
+  { label: "Email", value: "contacto@vireondev.com", href: "mailto:contacto@vireondev.com" },
 ];
 
 function FinalCta() {

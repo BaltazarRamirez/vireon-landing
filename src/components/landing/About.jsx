@@ -33,7 +33,7 @@ const TEAM = [
       "Cada sistema que desarrollamos nace de entender cómo funciona un negocio por dentro. Nuestro trabajo es transformar procesos complejos en herramientas simples de usar.",
     links: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/baltazar-ramirez-b211aa22a/", external: true },
-      { label: "Email", href: "mailto:balturamirez1@gmail.com" },
+      { label: "Email", href: "mailto:contacto@vireondev.com" },
       { label: "+54 3865 45-4534", href: "tel:+543865454534" },
     ],
   },

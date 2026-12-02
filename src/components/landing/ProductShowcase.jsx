@@ -33,10 +33,13 @@ function ProductShowcase() {
   return (
     <section ref={rootRef} className="relative mx-auto max-w-7xl px-5 pt-10 pb-24 sm:px-8 sm:pb-32" aria-label="El sistema por dentro">
       <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <h2 className="max-w-2xl text-[2rem] leading-[1.08] font-semibold tracking-[-0.045em] text-white sm:text-5xl">
-          Un sistema para cada rubro.
-          <span className="text-zinc-500"> Mirá cómo se ve por dentro</span><span className="text-blue-500">.</span>
-        </h2>
+        <div>
+          <p className="eyebrow">Demos interactivas · Tocá, navegá y cargá datos de ejemplo</p>
+          <h2 className="mt-5 max-w-2xl text-[2rem] leading-[1.08] font-semibold tracking-[-0.045em] text-white sm:text-5xl">
+            Un sistema para cada rubro.
+            <span className="text-zinc-500"> Mirá cómo se ve por dentro</span><span className="text-blue-500">.</span>
+          </h2>
+        </div>
 
         <div role="tablist" aria-label="Rubro" className="flex flex-wrap gap-1.5">
           {SYSTEMS.map((system) => {
@@ -114,14 +117,6 @@ function ProductShowcase() {
           <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
           <span className="text-zinc-300">{active.client}</span>
           <span>{active.detail}</span>
-          {active.Demo ? (
-            <span className="text-blue-400">
-              · Demo interactiva con datos de ejemplo: probá el menú del sistema
-              <span className="text-zinc-600 sm:hidden"> (se usa mejor en la compu)</span>
-            </span>
-          ) : (
-            <span className="text-zinc-700">· Captura real</span>
-          )}
         </p>
       </div>
     </section>

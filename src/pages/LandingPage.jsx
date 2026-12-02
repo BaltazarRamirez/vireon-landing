@@ -16,9 +16,13 @@ import SectionDivider from "../components/landing/SectionDivider";
 import ProjectModal from "../components/ProjectModal";
 import SiteFooter from "../components/SiteFooter";
 import { refreshScrollTriggers } from "../lib/gsap";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 function LandingPage({ onSectionNav }) {
   const [selectedProject, setSelectedProject] = useState(null);
+  // Las demos están pensadas para pantalla grande: en el teléfono no se montan
+  // (ni se descargan).
+  const showDemos = useMediaQuery("(min-width: 768px)");
 
   useEffect(() => {
     refreshScrollTriggers();
@@ -51,7 +55,7 @@ function LandingPage({ onSectionNav }) {
       {/* Orden: portada + vitrina del sistema, logos, comparativa, casos y
           testimonios, servicios, proceso, equipo, preguntas y cierre. */}
       <HeroSection />
-      <ProductShowcase />
+      {showDemos && <ProductShowcase />}
       <LogoStrip />
       <SectionDivider />
       <WhyVireon />
