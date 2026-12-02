@@ -1,16 +1,17 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import camposPedidos from "../../assets/projects/campos-pedidos.jpg";
 import neumaconDashboard from "../../assets/projects/neumacon-dashboard.jpg";
 import sazonDashboard from "../../assets/projects/sazon-dashboard.jpg";
 import vidaplenaDashboard from "../../assets/projects/vidaplena-dashboard.jpg";
 import { useReveal } from "../../hooks/useReveal";
 import ScaledFrame from "./ScaledFrame";
+import DemoLoading from "../demos/DemoLoading";
+import { demos } from "../demos/registry";
 
-// Demos interactivas en código (se cargan solo cuando se muestran).
-const NeumaconDemo = lazy(() => import("../demos/neumacon/NeumaconDemo"));
-const LaSazonDemo = lazy(() => import("../demos/lasazon/LaSazonDemo"));
-const VidaPlenaDemo = lazy(() => import("../demos/vidaplena/VidaPlenaDemo"));
-const CamposDemo = lazy(() => import("../demos/campos/CamposDemo"));
+const NeumaconDemo = demos.neumacon;
+const LaSazonDemo = demos["la-sazon"];
+const VidaPlenaDemo = demos["vida-plena"];
+const CamposDemo = demos["campos-de-trigo"];
 
 // Vitrina del producto, al estilo de linear.app: una ventana grande con el
 // sistema y pestañas para cambiar de rubro. Los rubros con `Demo` muestran la
@@ -82,9 +83,7 @@ function ProductShowcase() {
 
           {active.Demo ? (
             <Suspense
-              fallback={
-                <img src={active.image} alt={`Sistema de ${active.client}`} className="aspect-[16/10] w-full object-cover object-top" />
-              }
+              fallback={<DemoLoading client={active.client} />}
             >
               <ScaledFrame width={1280} height={800}>
                 <active.Demo />

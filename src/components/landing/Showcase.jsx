@@ -88,7 +88,7 @@ function FlagshipCard({ onOpen }) {
             <AppScreen screen={projectScreens.hotelus} />
           </ScaledFrame>
         </div>
-        <div className="absolute inset-0 hidden bg-gradient-to-t from-black via-black/40 to-transparent sm:block" />
+        <div className="absolute inset-0 hidden bg-gradient-to-t from-black from-15% via-black/60 via-45% to-transparent sm:block" />
       </div>
       <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
         <CaseText
@@ -119,7 +119,8 @@ function ImageCard({ project, onOpen, wide = false }) {
           decoding="async"
           className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] ${project.photo ? "object-center" : "object-top"}`}
         />
-        <div className="absolute inset-0 hidden bg-gradient-to-t from-black via-black/50 to-transparent sm:block" />
+        {/* Degradado negro detrás del texto, más alto para que se lea sobre cualquier foto. */}
+        <div className="absolute inset-0 hidden bg-gradient-to-t from-black from-20% via-black/75 via-50% to-transparent sm:block" />
       </div>
       <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8">
         <CaseText eyebrow={project.category} name={project.name} tagline={project.tagline} logo={logoOf(project)} large={wide} />

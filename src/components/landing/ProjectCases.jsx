@@ -1,8 +1,10 @@
-import { useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { featuredProjects, flagshipProject } from "../../data/projects";
 import { projectScreens } from "../../data/screens";
 import { useGsap } from "../../hooks/useGsap";
 import { countUp } from "../../lib/gsap";
+import DemoLoading from "../demos/DemoLoading";
+import { demos } from "../demos/registry";
 import AppScreen from "./AppScreen";
 import ScaledFrame from "./ScaledFrame";
 
@@ -17,22 +19,22 @@ const CASES = [
   },
   {
     project: byId("vida-plena"),
-    gallery: byId("vida-plena").gallery,
+    Demo: demos["vida-plena"],
     slug: "vidaplena/dashboard",
   },
   {
     project: byId("llorens-group"),
-    gallery: byId("llorens-group").gallery,
+    Demo: demos["llorens-group"],
     slug: "llorens/reportes",
   },
   {
     project: byId("molinos-combustibles"),
-    image: "/molinos-reportes.png",
-    slug: "molinos/reportes",
+    screen: projectScreens["molinos-combustibles"],
+    slug: "molinos/estacion",
   },
   {
     project: byId("campos-de-trigo"),
-    gallery: byId("campos-de-trigo").gallery,
+    Demo: demos["campos-de-trigo"],
     slug: "campos/panel",
   },
   {
@@ -42,12 +44,12 @@ const CASES = [
   },
   {
     project: byId("neumacon"),
-    gallery: byId("neumacon").gallery,
+    Demo: demos["neumacon"],
     slug: "neumacon/panel",
   },
   {
     project: byId("la-sazon"),
-    gallery: byId("la-sazon").gallery,
+    Demo: demos["la-sazon"],
     slug: "lasazon/dashboard",
   },
 ];
@@ -114,15 +116,54 @@ function ImageVisual({ src, alt, slug }) {
   );
 }
 
-function CaseVisual({ item }) {
-  const height = item.gallery ? 680 : item.image ? 740 : 800;
+// Monta la demo solo cuando la tarjeta se acerca a la pantalla, para no
+// descargar las cinco demos de golpe al abrir la página.
+function useNearViewport(ref) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || near) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, near]);
+  return near;
+}
+
+function DemoVisual({ item }) {
+  const ref = useRef(null);
+  const near = useNearViewport(ref);
+  const { Demo } = item;
+  const loading = <DemoLoading client={item.project.name} className="h-full" />;
 
   return (
-    <div className="pj-stage relative [perspective:1600px]">
+    <div ref={ref} className="h-full">
+      <Chrome slug={item.slug}>{near ? <Suspense fallback={loading}><Demo /></Suspense> : loading}</Chrome>
+    </div>
+  );
+}
+
+function CaseVisual({ item }) {
+  // Las demos son de 1280×800; se suma la barra del navegador (44 px).
+  const width = item.Demo ? 1280 : 1200;
+  const height = item.Demo ? 844 : item.gallery ? 680 : item.image ? 740 : 800;
+
+  return (
+    <div className="pj-stage relative [perspective:1600px]" data-interactive={item.Demo ? "" : undefined}>
       <div className="pr-visual-glow pointer-events-none absolute -inset-8 rounded-[2rem]" aria-hidden="true" />
       <div className="pj-screen device-frame origin-[50%_100%]">
-        <ScaledFrame width={1200} height={height}>
-          {item.gallery ? (
+        <ScaledFrame width={width} height={height}>
+          {item.Demo ? (
+            <DemoVisual item={item} />
+          ) : item.gallery ? (
             <GalleryVisual images={item.gallery} slug={item.slug} />
           ) : item.image ? (
             <ImageVisual src={item.image} alt={`Sistema ${item.project.name}`} slug={item.slug} />
@@ -318,7 +359,8 @@ function ProjectCases({ onOpenProject }) {
     const cleanups = cases.map((card) => {
       const stage = card.querySelector(".pj-stage");
       const screen = card.querySelector(".pj-screen");
-      if (!stage || !screen) {
+      // En las demos navegables no inclinamos la ventana: molesta al usarlas.
+      if (!stage || !screen || stage.hasAttribute("data-interactive")) {
         return () => {};
       }
 

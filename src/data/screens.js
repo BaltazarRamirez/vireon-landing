@@ -132,4 +132,37 @@ export const projectScreens = {
       ],
     },
   },
+  "molinos-combustibles": {
+    brand: "Molino Combustibles",
+    slug: "molinos/estacion",
+    nav: ["Panel", "Turnos", "Ventas", "Tanques", "Precios", "Cuentas corrientes", "Reportes"],
+    title: "Estado de la estación",
+    subtitle: "Turno mañana · 3 playeros",
+    kpis: [
+      { label: "Ventas del turno", value: 1846500, prefix: "$ ", delta: "+7,2%" },
+      { label: "Litros despachados", value: 2140, suffix: " L", delta: "Nafta y gasoil" },
+      { label: "Cuentas corrientes", value: 23, delta: "4 con saldo vencido", tone: "warn" },
+      { label: "Surtidores activos", value: 6, suffix: "/6", delta: "Sin alertas" },
+    ],
+    bars: {
+      title: "Nivel de tanques",
+      items: [
+        { label: "Nafta súper", value: 72, display: "72%" },
+        { label: "Nafta premium", value: 48, display: "48%" },
+        { label: "Gasoil", value: 81, display: "81%" },
+        { label: "Gasoil premium", value: 29, display: "29%" },
+      ],
+    },
+    table: {
+      title: "Cierres de turno",
+      cols: ["Turno", "Playero", "Litros", "Total", "Estado"],
+      rows: [
+        ["Mañana", "D. Ruiz", "2.140", "$ 1.846.500", ["Abierto", "info"]],
+        ["Noche", "F. Paz", "1.380", "$ 1.192.300", ["Cerrado", "ok"]],
+        ["Tarde", "C. Díaz", "2.610", "$ 2.254.800", ["Cerrado", "ok"]],
+        ["Mañana", "D. Ruiz", "1.980", "$ 1.709.900", ["Cerrado", "ok"]],
+        ["Noche", "M. Soria", "1.120", "$ 967.400", ["Diferencia", "warn"]],
+      ],
+    },
+  },
 };
