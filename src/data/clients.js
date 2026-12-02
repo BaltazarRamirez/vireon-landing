@@ -5,6 +5,7 @@ import totemLogo from "../assets/client-totem.webp";
 import vidaPlenaLogo from "../assets/client-vidaplena.png";
 import neumaconLogo from "../assets/client-neumacon.svg";
 import laSazonLogo from "../assets/client-la-sazon.png";
+import pirelliLogo from "../assets/pirelli-logo.svg";
 
 export const clients = [
   {
@@ -47,6 +48,8 @@ export const clients = [
     projectId: "neumacon",
     name: "Neumacon",
     logo: neumaconLogo,
+    // Distribuidor oficial Pirelli (figura en el buscador de distribuidores de pirelli.com).
+    partner: { name: "Pirelli", logo: pirelliLogo, label: "Distribuidor oficial Pirelli" },
     scale: 1.05,
   },
   {

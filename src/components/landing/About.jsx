@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import benjaminPhoto from "../../assets/benjamin.jpg";
 import baltazarPhoto from "../../assets/founder.jpg";
-import { useGsap } from "../../hooks/useGsap";
+import { useReveal } from "../../hooks/useReveal";
 import SectionHeading from "./SectionHeading";
 
 const VALUES = [
@@ -55,53 +55,7 @@ const TEAM = [
 function About() {
   const rootRef = useRef(null);
 
-  useGsap(rootRef, ({ scope, gsap }) => {
-    gsap.from(".ab-member", {
-      opacity: 0,
-      y: 48,
-      duration: 1.2,
-      ease: "expo.out",
-      stagger: 0.12,
-      scrollTrigger: { trigger: ".ab-team", start: "top 82%", once: true },
-    });
-
-    scope.querySelectorAll(".ab-photo").forEach((photo) => {
-      gsap.fromTo(
-        photo,
-        { clipPath: "inset(14% 10% 14% 10% round 1.5rem)" },
-        {
-          clipPath: "inset(0% 0% 0% 0% round 1.5rem)",
-          ease: "none",
-          scrollTrigger: { trigger: photo, start: "top 90%", end: "top 40%", scrub: true },
-        },
-      );
-      gsap.fromTo(
-        photo.querySelector("img"),
-        { scale: 1.12 },
-        {
-          scale: 1,
-          ease: "none",
-          scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: true },
-        },
-      );
-    });
-
-    gsap.from(".ab-value", {
-      opacity: 0,
-      y: 30,
-      duration: 1.1,
-      ease: "expo.out",
-      stagger: 0.1,
-      scrollTrigger: { trigger: ".ab-values", start: "top 86%", once: true },
-    });
-    gsap.from(".ab-rule", {
-      scaleX: 0,
-      duration: 1.3,
-      ease: "expo.inOut",
-      stagger: 0.1,
-      scrollTrigger: { trigger: ".ab-values", start: "top 86%", once: true },
-    });
-  });
+  useReveal(rootRef);
 
   return (
     <section ref={rootRef} id="nosotros" className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
@@ -114,7 +68,7 @@ function About() {
 
       <div className="ab-team mt-10 grid grid-cols-2 items-start gap-3 sm:mt-12 sm:gap-5 lg:gap-6">
         {TEAM.map((member) => (
-          <article key={member.name} className="ab-member">
+          <article key={member.name} className="reveal ab-member">
             <div className="ab-photo relative h-[16.5rem] overflow-hidden rounded-[1.25rem] bg-zinc-900 sm:h-[21rem] sm:rounded-[1.75rem] lg:h-[24rem]">
               <img
                 src={member.photo}
@@ -155,10 +109,10 @@ function About() {
 
       <ul className="ab-values mt-16 grid sm:mt-20 sm:grid-cols-2 sm:gap-x-12">
         {VALUES.map((value, index) => (
-          <li key={value.title} className="ab-value py-6">
+          <li key={value.title} className="reveal ab-value py-6">
             <span className="ab-rule mb-6 block h-px w-full origin-left bg-white/10" />
             <div className="flex gap-6">
-              <span className="text-[13px] text-zinc-600 tabular-nums">0{index + 1}</span>
+              <span className="text-[13px] text-blue-400/80 tabular-nums">0{index + 1}</span>
               <div>
                 <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{value.title}</h3>
                 <p className="mt-2 text-[15px] leading-6 text-zinc-400">{value.text}</p>

@@ -1,4 +1,42 @@
 import { useEffect, useRef, useState } from "react";
+import { useGsap } from "./useGsap";
+
+/**
+ * Única animación de las secciones de la landing: cada elemento con la clase
+ * `.reveal` aparece una sola vez con un fundido corto al entrar en pantalla.
+ * Nada de pantallas fijas ni movimiento atado al scroll: el único momento
+ * llamativo de la página es la portada.
+ *
+ * Con "reducir movimiento" activado, useGsap no ejecuta nada y todo queda visible.
+ */
+export function useReveal(rootRef) {
+  useGsap(rootRef, ({ gsap, ScrollTrigger }) => {
+    const items = gsap.utils.toArray(rootRef.current.querySelectorAll(".reveal"));
+    if (!items.length) {
+      return undefined;
+    }
+
+    gsap.set(items, { opacity: 0, y: 16 });
+
+    const batch = ScrollTrigger.batch(items, {
+      start: "top 88%",
+      once: true,
+      onEnter: (elements) =>
+        gsap.to(elements, {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          ease: "power2.out",
+          stagger: 0.06,
+          overwrite: true,
+        }),
+    });
+
+    return () => batch.forEach((trigger) => trigger.kill());
+  });
+}
+
+// --- Hooks anteriores (IntersectionObserver), usados por componentes viejos ---
 
 function prefersReducedMotion() {
   return (

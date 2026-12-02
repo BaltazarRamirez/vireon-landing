@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import HeroSection from "../components/HeroSection";
 import About from "../components/landing/About";
+import Faq from "../components/landing/Faq";
 import FinalCta from "../components/landing/FinalCta";
-import Fit from "../components/landing/Fit";
 import LogoStrip from "../components/landing/LogoStrip";
-import Manifesto from "../components/landing/Manifesto";
-import Metrics from "../components/landing/Metrics";
 import Process from "../components/landing/Process";
 import Services from "../components/landing/Services";
 import Showcase from "../components/landing/Showcase";
-import SameNumberReveal from "../components/landing/SameNumberReveal";
 import SystemReveal from "../components/landing/SystemReveal";
 import Voices from "../components/landing/Voices";
+import WhyVireon from "../components/landing/WhyVireon";
+import CtaBand from "../components/landing/CtaBand";
+import ProductShowcase from "../components/landing/ProductShowcase";
+import SectionDivider from "../components/landing/SectionDivider";
 import ProjectModal from "../components/ProjectModal";
 import SiteFooter from "../components/SiteFooter";
 import { refreshScrollTriggers } from "../lib/gsap";
@@ -47,18 +48,23 @@ function LandingPage({ onSectionNav }) {
 
   return (
     <>
+      {/* Orden: portada + vitrina del sistema, logos, comparativa, casos y
+          testimonios, servicios, proceso, equipo, preguntas y cierre. */}
       <HeroSection />
+      <ProductShowcase />
       <LogoStrip />
-      <Manifesto />
-      <SystemReveal />
-      <SameNumberReveal />
-      <Services />
-      <Fit />
+      <SectionDivider />
+      <WhyVireon />
       <Showcase onOpenProject={setSelectedProject} />
       <Voices />
-      <Metrics />
+      <CtaBand />
+      <Services />
+      <SystemReveal />
+      <SectionDivider />
       <Process />
       <About />
+      <SectionDivider />
+      <Faq />
       <FinalCta />
 
       <SiteFooter onSectionNav={onSectionNav} />

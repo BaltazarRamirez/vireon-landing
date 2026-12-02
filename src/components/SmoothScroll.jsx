@@ -3,8 +3,12 @@ import { useEffect, useRef } from "react";
 import "lenis/dist/lenis.css";
 import { refreshScrollTriggers, ScrollTrigger } from "../lib/gsap";
 
+// Scroll suavizado apagado: los sitios de referencia (Fueled, Linear) dejan la
+// rueda del mouse nativa. Para volver a probarlo, poner en true.
+const SMOOTH_SCROLL_ENABLED = false;
+
 function shouldUseLenis() {
-  if (typeof window === "undefined") {
+  if (!SMOOTH_SCROLL_ENABLED || typeof window === "undefined") {
     return false;
   }
 

@@ -52,7 +52,7 @@ function ProjectsHero() {
         <div className="flex justify-center">
           <SiteLogo className="hero-logo" />
         </div>
-        <p className="pj-eyebrow mt-10 text-[13px] font-medium tracking-[0.24em] text-zinc-500 uppercase sm:mt-12">
+        <p className="pj-eyebrow mt-10 eyebrow sm:mt-12">
           Proyectos
         </p>
         <h1 className="pj-title mt-6 max-w-5xl text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.4rem]">

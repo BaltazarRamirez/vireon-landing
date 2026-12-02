@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useGsap } from "../../hooks/useGsap";
+import { useReveal } from "../../hooks/useReveal";
 import SectionHeading from "./SectionHeading";
 
 function Window({ label, status, children }) {
@@ -235,108 +235,10 @@ const STEPS = [
   },
 ];
 
-function animateVisual(gsap, card) {
-  const q = (selector) => card.querySelectorAll(selector);
-  const tl = gsap.timeline({
-    defaults: { ease: "expo.out" },
-    scrollTrigger: { trigger: card, start: "top 65%", once: true },
-  });
-
-  tl.from(q(".pr-window"), { opacity: 0, y: 40, rotateX: 12, transformPerspective: 1200, duration: 1.2 })
-    .from(q(".pr-meta > *"), { opacity: 0, y: 16, duration: 0.9, stagger: 0.08 }, 0.1)
-    .from(q(".pr-seg-fill"), { scaleX: 0, duration: 1, stagger: 0.12, ease: "power3.inOut" }, 0.2);
-
-  if (q(".pr-item").length) {
-    tl.from(q(".pr-item"), { opacity: 0, x: 24, duration: 0.9, stagger: 0.09 }, 0.35);
-  }
-  if (q(".pr-tag").length) {
-    tl.from(q(".pr-tag"), { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2.5)", stagger: 0.1 }, 0.75);
-    gsap.fromTo(
-      q(".pr-scan"),
-      { yPercent: -100 },
-      { yPercent: 520, duration: 2.8, ease: "power1.inOut", repeat: -1, repeatDelay: 0.8, delay: 1.2 },
-    );
-  }
-
-  if (q(".pr-block").length) {
-    tl.from(q(".pr-block"), {
-      opacity: 0,
-      scale: 0.85,
-      duration: 0.9,
-      stagger: { each: 0.07, from: "random" },
-    }, 0.3);
-
-    const cursor = card.querySelector(".pr-cursor");
-    const target = card.querySelector(".pr-target");
-    const stage = cursor.parentElement;
-    const approved = card.querySelector(".pr-approved");
-    const point = () => {
-      const s = stage.getBoundingClientRect();
-      const t = target.getBoundingClientRect();
-      return { x: t.left - s.left + t.width * 0.4, y: t.top - s.top + t.height * 0.4 };
-    };
-    gsap.set(approved, { opacity: 0, y: 8 });
-    const loop = gsap.timeline({ repeat: -1, repeatDelay: 1.4, paused: true });
-    loop
-      .set(cursor, { x: 40, y: 200, opacity: 0 })
-      .set(approved, { opacity: 0, y: 8 })
-      .to(cursor, { opacity: 1, duration: 0.3 })
-      .to(cursor, { x: () => point().x, y: () => point().y, duration: 1.3, ease: "power3.inOut" })
-      .to(target, { scale: 0.9, duration: 0.12, yoyo: true, repeat: 1 })
-      .to(approved, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, "<0.1")
-      .to(cursor, { x: "+=60", y: "+=70", opacity: 0, duration: 1, ease: "power2.in" }, "+=0.6")
-      .to(approved, { opacity: 0, duration: 0.4 }, "+=0.8");
-    tl.add(() => loop.play(), 1.1);
-  }
-
-  if (q(".pr-bar").length) {
-    tl.from(q(".pr-bar"), { scaleX: 0, duration: 1.5, stagger: 0.2, ease: "power3.inOut" }, 0.4)
-      .from(q(".pr-line"), { opacity: 0, x: -10, duration: 0.6, stagger: 0.25 }, 0.9);
-    gsap.to(q(".pr-caret"), { opacity: 0, duration: 0.5, repeat: -1, yoyo: true, ease: "steps(1)" });
-  }
-
-  const path = card.querySelector(".pr-path");
-  if (path) {
-    const length = path.getTotalLength();
-    tl.fromTo(
-      path,
-      { strokeDasharray: length, strokeDashoffset: length },
-      { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut" },
-      0.6,
-    ).from(q(".pr-area"), { opacity: 0, duration: 1.2 }, 1.2);
-    gsap.fromTo(
-      q(".pr-ping"),
-      { scale: 1, opacity: 0.7 },
-      { scale: 2.6, opacity: 0, duration: 1.6, repeat: -1, ease: "power2.out" },
-    );
-  }
-}
-
 function Process() {
   const rootRef = useRef(null);
 
-  useGsap(rootRef, ({ gsap, desktop }) => {
-    const cards = gsap.utils.toArray(".pr-card");
-
-    cards.forEach((card, index) => {
-      animateVisual(gsap, card);
-
-      const next = cards[index + 1];
-      if (!next || !desktop) {
-        return;
-      }
-
-      const exit = { trigger: next, start: "top bottom", end: "top 30%", scrub: true };
-      gsap.to(card.querySelector(".pr-inner"), {
-        scale: 0.9,
-        rotateX: -8,
-        transformOrigin: "50% 0%",
-        ease: "none",
-        scrollTrigger: exit,
-      });
-      gsap.to(card.querySelector(".pr-dim"), { opacity: 0.7, ease: "none", scrollTrigger: exit });
-    });
-  });
+  useReveal(rootRef);
 
   return (
     <section ref={rootRef} id="proceso" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
@@ -347,17 +249,10 @@ function Process() {
         description="Trabajamos por etapas claras para que veas avance real, valides rápido y tomes decisiones sin perder tiempo."
       />
 
-      <div className="mt-16 flex flex-col gap-6 lg:gap-0">
+      <div className="mt-16 flex flex-col gap-5">
         {STEPS.map(({ number, title, text, deliverable, Visual }, index) => (
-          <div
-            key={number}
-            className={`pr-card lg:sticky [perspective:1600px] ${
-              index < STEPS.length - 1 ? "lg:h-[72vh]" : ""
-            }`}
-            style={{ top: `calc(var(--site-header-h, 7.5rem) + 2rem + ${index * 1.25}rem)` }}
-          >
+          <div key={number} className="reveal pr-card">
             <div className="pr-inner bento-card pr-surface grid grid-cols-1 gap-10 p-5 sm:p-10 lg:min-h-[28rem] lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14">
-              <span className="pr-dim pointer-events-none absolute inset-0 z-20 rounded-[inherit] bg-black opacity-0" />
               <span
                 className="text-outline pointer-events-none absolute -right-4 -bottom-12 text-[12rem] opacity-50 lg:right-auto lg:left-[38%] leading-none font-semibold tracking-[-0.07em] select-none sm:text-[15rem]"
                 aria-hidden="true"
@@ -371,7 +266,7 @@ function Process() {
                     {STEPS.map((step, segIndex) => (
                       <span key={step.number} className="relative h-1 w-7 overflow-hidden rounded-full bg-white/10">
                         {segIndex <= index ? (
-                          <span className="pr-seg-fill absolute inset-0 origin-left rounded-full bg-white" />
+                          <span className="pr-seg-fill absolute inset-0 origin-left rounded-full bg-blue-500" />
                         ) : null}
                       </span>
                     ))}
@@ -387,7 +282,7 @@ function Process() {
                 <p className="mt-5 max-w-md text-[16px] leading-7 text-zinc-400">{text}</p>
 
                 <div className="mt-8 flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3.5 backdrop-blur lg:mt-auto">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-[10px] font-bold text-black">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
                     ✓
                   </span>
                   <div>
@@ -397,7 +292,7 @@ function Process() {
                 </div>
               </div>
 
-              <div className="relative min-w-0 [perspective:1400px]">
+              <div className="relative min-w-0">
                 <div className="pr-visual-glow pointer-events-none absolute -inset-6 rounded-[2rem]" aria-hidden="true" />
                 <Visual />
               </div>

@@ -1,45 +1,6 @@
 // Placeholder product screens rendered in code until real screenshots arrive.
 // To swap one for a real capture, set `image` on the matching showcase item.
 
-export const heroScreen = {
-  brand: "Vireon OS",
-  slug: "operacion",
-  nav: ["Resumen", "Ventas", "Stock", "Turnos", "Clientes", "Reportes", "Usuarios"],
-  title: "Resumen de operación",
-  subtitle: "Martes 14 de octubre · 3 sucursales activas",
-  kpis: [
-    { label: "Ventas del día", value: 2336210, prefix: "$ ", delta: "+12,4%" },
-    { label: "Pedidos", value: 124, delta: "+8 vs ayer" },
-    { label: "Ticket promedio", value: 47677, prefix: "$ ", delta: "+3,1%" },
-    { label: "Stock crítico", value: 3, suffix: " productos", delta: "Revisar", tone: "warn" },
-  ],
-  chart: {
-    title: "Ventas de la semana",
-    total: "$ 9,8 M",
-    points: [38, 52, 46, 68, 59, 86, 74],
-    labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
-  },
-  bars: {
-    title: "Por sucursal",
-    items: [
-      { label: "Concepción", value: 82, display: "$ 1,1 M" },
-      { label: "Simoca", value: 64, display: "$ 860 K" },
-      { label: "Villa Quinteros", value: 41, display: "$ 376 K" },
-    ],
-  },
-  table: {
-    title: "Últimos movimientos",
-    cols: ["Hora", "Concepto", "Sucursal", "Monto", "Estado"],
-    rows: [
-      ["12:48", "Venta #4821", "Concepción", "$ 38.400", ["Cobrado", "ok"]],
-      ["12:41", "Ingreso de stock", "Simoca", "120 u.", ["Recibido", "info"]],
-      ["12:36", "Venta #4820", "Villa Quinteros", "$ 12.900", ["Cobrado", "ok"]],
-      ["12:22", "Cierre de turno", "Concepción", "$ 412.000", ["Cerrado", "info"]],
-      ["12:15", "Pedido #318", "Simoca", "$ 64.300", ["Pendiente", "warn"]],
-    ],
-  },
-};
-
 export const projectScreens = {
   hotelus: {
     brand: "Hotelus",

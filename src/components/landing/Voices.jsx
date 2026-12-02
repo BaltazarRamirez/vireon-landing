@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { useGsap } from "../../hooks/useGsap";
-import SectionHeading from "./SectionHeading";
+import { useReveal } from "../../hooks/useReveal";
 
+// Testimonios al estilo de metalab.com: tipografía grande y liviana, mucho aire,
+// una cita por fila con el cliente a la izquierda.
 const VOICES = [
   {
     quote:
@@ -25,36 +26,30 @@ const VOICES = [
 
 function Voices() {
   const rootRef = useRef(null);
-
-  useGsap(rootRef, ({ gsap }) => {
-    gsap.from(".vc-card", {
-      opacity: 0,
-      y: 40,
-      duration: 1.15,
-      ease: "expo.out",
-      stagger: 0.1,
-      scrollTrigger: { trigger: rootRef.current, start: "top 80%", once: true },
-    });
-  });
+  useReveal(rootRef);
 
   return (
     <section ref={rootRef} id="voces" className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-      <SectionHeading
-        eyebrow="Clientes"
-        title={["Lo que nos dicen", { text: "cuando ya está andando.", className: "text-gradient-muted" }]}
-      />
+      <p className="reveal eyebrow">Clientes</p>
+      <h2 className="reveal mt-5 max-w-2xl text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.045em] text-white sm:text-5xl lg:text-[3.6rem]">
+        Lo que nos dicen
+        <span className="text-zinc-500"> cuando ya está andando</span><span className="text-blue-500">.</span>
+      </h2>
 
-      <ul className="mt-14 grid gap-5 lg:grid-cols-3">
+      <ul className="mt-16">
         {VOICES.map((voice) => (
           <li
             key={voice.name}
-            className="vc-card flex flex-col rounded-[1.75rem] border border-white/[0.08] bg-white/[0.03] p-7"
+            className="reveal grid gap-6 border-t border-white/10 py-10 sm:py-14 lg:grid-cols-[16rem_1fr] lg:gap-16"
           >
-            <p className="flex-1 text-[16px] leading-7 text-zinc-200">“{voice.quote}”</p>
-            <div className="mt-8 border-t border-white/10 pt-5">
+            <div>
+              <span className="mb-4 block h-0.5 w-8 rounded-full bg-blue-500" aria-hidden="true" />
               <p className="font-semibold text-white">{voice.name}</p>
               <p className="mt-1 text-[13px] text-zinc-500">{voice.detail}</p>
             </div>
+            <blockquote className="max-w-4xl text-[1.45rem] leading-[1.35] font-light tracking-[-0.02em] text-zinc-200 sm:text-[2rem]">
+              “{voice.quote}”
+            </blockquote>
           </li>
         ))}
       </ul>

@@ -1,3 +1,17 @@
+// Fotos de banco (Unsplash, licencia libre) que ilustran el rubro de cada caso.
+// NO son los locales reales de los clientes: reemplazarlas por fotos propias
+// apenas estén. Origen (https://images.unsplash.com/photo-<id>):
+//   llorens pexels/13065697 · molinos pexels/12377482
+//   campos pexels/30918892 · totem 1776763018821-8feeaeeee0a5
+//   vidaplena 1630226040750-d934f017f0e4 · neumacon 1599082267768-4815b2ea6bd2
+//   lasazon 1541557435984-1c79685a082b
+import photoCampos from "../assets/cases/campos.jpg";
+import photoLaSazon from "../assets/cases/lasazon.jpg";
+import photoLlorens from "../assets/cases/llorens.jpg";
+import photoMolinos from "../assets/cases/molinos.jpg";
+import photoNeumacon from "../assets/cases/neumacon.jpg";
+import photoTotem from "../assets/cases/totem.jpg";
+import photoVidaPlena from "../assets/cases/vidaplena.jpg";
 import llorensLogo from "../assets/client-llorens.webp";
 import camposDeTrigoLogo from "../assets/campos-de-trigo.webp";
 import molinosLogo from "../assets/client-molinos.webp";
@@ -71,8 +85,9 @@ export const flagshipProject = {
 export const featuredProjects = [
   {
     id: "llorens-group",
+    photo: photoLlorens,
     name: "Llorens Group",
-    category: "Sistema de gestión",
+    category: "Sistema de ventas de lubricantes",
     tags: ["Turnos", "Facturación", "Stock", "Multisucursal", "Ventas"],
     tagline:
       "Sistema de gestión multisucursal para una empresa de lubricantes y combustibles.",
@@ -108,8 +123,9 @@ export const featuredProjects = [
     },
   {
     id: "campos-de-trigo",
+    photo: photoCampos,
     name: "Campos de Trigo",
-    category: "Sistema de gestión",
+    category: "Sistema de pedidos de panadería",
     tags: [
       "Pedidos",
       "Producción",
@@ -155,8 +171,9 @@ export const featuredProjects = [
   },
   {
     id: "molinos-combustibles",
+    photo: photoMolinos,
     name: "Molinos Combustibles",
-    category: "Sistema de gestión",
+    category: "Sistema de estación de servicio",
     tags: [
       "Turnos",
       "Caja",
@@ -193,8 +210,9 @@ export const featuredProjects = [
     },
   {
     id: "hotel-totem-boutique",
+    photo: photoTotem,
     name: "Hotel Tótem Boutique",
-    category: "Sistema de gestión",
+    category: "Sistema de hotel",
     tags: [
       "Reservas",
       "Habitaciones",
@@ -228,8 +246,9 @@ export const featuredProjects = [
   },
   {
     id: "vida-plena",
+    photo: photoVidaPlena,
     name: "Vida Plena",
-    category: "Sistema para clínicas",
+    category: "Sistema de clínica",
     tags: [
       "Pacientes",
       "Agenda",
@@ -270,8 +289,9 @@ export const featuredProjects = [
   },
   {
     id: "neumacon",
+    photo: photoNeumacon,
     name: "Neumacon",
-    category: "Sistema de gestión",
+    category: "Sistema de ventas de neumáticos",
     tags: [
       "Ventas",
       "Stock",
@@ -281,11 +301,11 @@ export const featuredProjects = [
       "Reportes",
     ],
     tagline:
-      "Sistema de gestión comercial para un negocio de neumáticos: ventas, stock, proveedores y cuentas corrientes en un solo lugar.",
+      "Sistema de gestión comercial para un distribuidor oficial de neumáticos Pirelli: ventas, stock, proveedores y cuentas corrientes en un solo lugar.",
     description:
       "Plataforma para operar el mostrador y el depósito juntos: nueva venta, productos, inventario, stock inteligente, proveedores, importación de listas Excel y cuentas corrientes de clientes.",
     fullDescription:
-      "Para Neumacon desarrollamos un sistema de gestión comercial pensado para un negocio de neumáticos y afines. La plataforma centraliza ventas en mostrador, control de stock, proveedores y compras, importación de listas de precios por Excel, clientes con cuenta corriente y reportes del día. El objetivo es que vendedor y administración trabajen sobre el mismo dato: qué se vendió, qué hay disponible y quién debe.",
+      "Para Neumacon, distribuidor oficial de neumáticos Pirelli, desarrollamos un sistema de gestión comercial pensado para su operación de neumáticos y afines. La plataforma centraliza ventas en mostrador, control de stock, proveedores y compras, importación de listas de precios por Excel, clientes con cuenta corriente y reportes del día. El objetivo es que vendedor y administración trabajen sobre el mismo dato: qué se vendió, qué hay disponible y quién debe.",
     image: neumaconLogo,
     gallery: [
       { src: neumaconDashboard, alt: "Neumacon · Panel del día con ventas, cobros y stock bajo" },
@@ -311,8 +331,9 @@ export const featuredProjects = [
   },
   {
     id: "la-sazon",
+    photo: photoLaSazon,
     name: "La Sazón",
-    category: "Sistema de gestión",
+    category: "Sistema gastronómico",
     tags: [
       "Ventas",
       "Stock",
