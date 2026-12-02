@@ -874,3 +874,45 @@ a {
     opacity: 0.25 !important;
   }
 }
+
+.sr-chip.is-active {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fafafa;
+}
+
+.sr-station.is-active span:last-child {
+  background: #fafafa;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15);
+}
+.sr-station.is-done span:last-child {
+  background: #34d399;
+  box-shadow: none;
+}
+
+.sr-station.is-active {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+}
+.sr-station.is-active span:last-child {
+  background: #fafafa;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
+}
+.sr-station.is-done span:last-child {
+  background: #34d399;
+  box-shadow: none;
+}
+.sr-check.is-on span:first-child {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.15);
+  color: #6ee7b7;
+}
+.sr-log-item.is-on span:last-child {
+  color: #e4e4e7;
+}
+
+.sn-chip.is-active {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fafafa;
+}

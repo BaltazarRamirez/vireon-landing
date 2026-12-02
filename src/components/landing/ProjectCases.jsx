@@ -40,6 +40,16 @@ const CASES = [
     screen: projectScreens["hotel-totem-boutique"],
     slug: "totem/hotel",
   },
+  {
+    project: byId("neumacon"),
+    gallery: byId("neumacon").gallery,
+    slug: "neumacon/panel",
+  },
+  {
+    project: byId("la-sazon"),
+    gallery: byId("la-sazon").gallery,
+    slug: "lasazon/dashboard",
+  },
 ];
 
 function Chrome({ slug, children }) {

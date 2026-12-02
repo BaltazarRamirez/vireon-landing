@@ -3,6 +3,8 @@ import camposDeTrigoLogo from "../assets/campos-de-trigo.webp";
 import molinosLogo from "../assets/client-molinos.webp";
 import totemLogo from "../assets/client-totem.webp";
 import hotelusLogo from "../assets/hotelus-logo.webp";
+import neumaconLogo from "../assets/client-neumacon.png";
+import laSazonLogo from "../assets/client-la-sazon.png";
 import camposAnalytics from "../assets/projects/campos-analytics.jpg";
 import camposPedidos from "../assets/projects/campos-pedidos.jpg";
 import camposPrecios from "../assets/projects/campos-precios.jpg";
@@ -13,6 +15,12 @@ import vidaPlenaAgenda from "../assets/projects/vidaplena-agenda.jpg";
 import vidaPlenaDashboard from "../assets/projects/vidaplena-dashboard.jpg";
 import vidaPlenaReportes from "../assets/projects/vidaplena-reportes.jpg";
 import vidaPlenaLogo from "../assets/client-vidaplena.png";
+import neumaconDashboard from "../assets/projects/neumacon-dashboard.jpg";
+import neumaconVenta from "../assets/projects/neumacon-venta.jpg";
+import neumaconStock from "../assets/projects/neumacon-stock.jpg";
+import sazonDashboard from "../assets/projects/sazon-dashboard.jpg";
+import sazonVenta from "../assets/projects/sazon-venta.jpg";
+import sazonStock from "../assets/projects/sazon-stock.jpg";
 
 export const flagshipProject = {
   id: "hotelus",
@@ -259,6 +267,87 @@ export const featuredProjects = [
     solution:
       "Desarrollamos una plataforma integral que ordena la agenda, registra cada sesión, alerta sobre autorizaciones por vencer y consolida pagos, obras sociales y productividad de los profesionales en reportes claros.",
     roles: ["Administración", "Profesionales", "Recepción"],
+  },
+  {
+    id: "neumacon",
+    name: "Neumacon",
+    category: "Sistema de gestión",
+    tags: [
+      "Ventas",
+      "Stock",
+      "Cuentas corrientes",
+      "Proveedores",
+      "Importación Excel",
+      "Reportes",
+    ],
+    tagline:
+      "Sistema de gestión comercial para un negocio de neumáticos: ventas, stock, proveedores y cuentas corrientes en un solo lugar.",
+    description:
+      "Plataforma para operar el mostrador y el depósito juntos: nueva venta, productos, inventario, stock inteligente, proveedores, importación de listas Excel y cuentas corrientes de clientes.",
+    fullDescription:
+      "Para Neumacon desarrollamos un sistema de gestión comercial pensado para un negocio de neumáticos y afines. La plataforma centraliza ventas en mostrador, control de stock, proveedores y compras, importación de listas de precios por Excel, clientes con cuenta corriente y reportes del día. El objetivo es que vendedor y administración trabajen sobre el mismo dato: qué se vendió, qué hay disponible y quién debe.",
+    image: neumaconLogo,
+    gallery: [
+      { src: neumaconDashboard, alt: "Neumacon · Panel del día con ventas, cobros y stock bajo" },
+      { src: neumaconVenta, alt: "Neumacon · Pantalla de nueva venta en mostrador" },
+      { src: neumaconStock, alt: "Neumacon · Stock inteligente y alertas de reposición" },
+    ],
+    features: [
+      "Nueva venta con búsqueda por código o nombre",
+      "Carrito, descuentos y pagos mixtos",
+      "Clientes con cuenta corriente y límites",
+      "Inventario y alertas de stock bajo",
+      "Stock inteligente para reposición",
+      "Proveedores, recepciones y costos",
+      "Importación de listas Excel por proveedor",
+      "Reportes de ventas y cobros",
+      "Roles de administrador y vendedor",
+    ],
+    challenge:
+      "El negocio necesitaba dejar de cruzar Excel, WhatsApp y el depósito a mano: precios de proveedor, stock real y deudas de clientes no estaban en el mismo lugar.",
+    solution:
+      "Desarrollamos una plataforma que une mostrador, stock y cuentas corrientes, con importación de listas y visión clara de lo que se vende y lo que hay que reponer.",
+    roles: ["Administración", "Vendedores"],
+  },
+  {
+    id: "la-sazon",
+    name: "La Sazón",
+    category: "Sistema de gestión",
+    tags: [
+      "Ventas",
+      "Stock",
+      "Recetas",
+      "Proveedores",
+      "Fidelización",
+      "Dashboard",
+    ],
+    tagline:
+      "Sistema de gestión para un local de hamburguesas y pizzitas: caja, stock por receta, compras y fidelización.",
+    description:
+      "Panel para el día a día del local: nueva venta, stock con recetas, compras a proveedores, menú con costos y un programa de fidelización con cupones.",
+    fullDescription:
+      "Para La Sazón desarrollamos un sistema de gestión del local pensado para hamburguesas y pizzitas. La plataforma registra ventas por canal, descuenta stock según la receta, organiza compras a proveedores, muestra el margen real del menú y maneja fidelización con cupones. El objetivo es que cocina, caja y administración vean el mismo día: qué se vende, qué falta y dónde se va la plata.",
+    image: laSazonLogo,
+    gallery: [
+      { src: sazonDashboard, alt: "La Sazón · Dashboard del día con ventas, margen y alertas" },
+      { src: sazonVenta, alt: "La Sazón · Nueva venta con ticket, canal y medios de pago" },
+      { src: sazonStock, alt: "La Sazón · Stock de insumos con mínimos y días de alcance" },
+    ],
+    features: [
+      "Caja rápida con productos y tamaños",
+      "Descuento de stock por receta al vender",
+      "Compras a proveedores y recepción",
+      "Menú con costo de receta y margen",
+      "Clientes y programa de fidelización",
+      "Cupones y alertas de vencimiento",
+      "Dashboard de ventas, ticket y margen",
+      "Canales: mostrador, WhatsApp, delivery",
+    ],
+    challenge:
+      "El local necesitaba ordenar caja, stock e insumos: sin recetas claras, el depósito se desfasaba y el margen real no se veía al cerrar el día.",
+    solution:
+      "Desarrollamos un panel que une ventas, stock por receta, compras y fidelización, con alertas del día y números claros de margen.",
+    roles: ["Administración", "Caja", "Cocina"],
   },
 ];
 

@@ -9,6 +9,8 @@ import Metrics from "../components/landing/Metrics";
 import Process from "../components/landing/Process";
 import Services from "../components/landing/Services";
 import Showcase from "../components/landing/Showcase";
+import SameNumberReveal from "../components/landing/SameNumberReveal";
+import SystemReveal from "../components/landing/SystemReveal";
 import Voices from "../components/landing/Voices";
 import ProjectModal from "../components/ProjectModal";
 import SiteFooter from "../components/SiteFooter";
@@ -48,6 +50,8 @@ function LandingPage({ onSectionNav }) {
       <HeroSection />
       <LogoStrip />
       <Manifesto />
+      <SystemReveal />
+      <SameNumberReveal />
       <Services />
       <Fit />
       <Showcase onOpenProject={setSelectedProject} />
