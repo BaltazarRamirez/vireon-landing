@@ -18,9 +18,9 @@ const CamposDemo = demos["campos-de-trigo"];
 // interfaz real armada en código y navegable (datos de ejemplo); el resto,
 // capturas reales hasta que tengan su demo.
 const SYSTEMS = [
+  { id: "gastronomia", tab: "Gastronomía", client: "La Sazón", detail: "Caja, stock por receta y compras", image: sazonDashboard, url: "lasazon", Demo: LaSazonDemo },
   { id: "comercio", tab: "Comercio", client: "Neumacon", detail: "Ventas, stock y cuentas corrientes", image: neumaconDashboard, url: "neumacon", Demo: NeumaconDemo },
   { id: "salud", tab: "Salud", client: "Vida Plena", detail: "Pacientes, turnos y obras sociales", image: vidaplenaDashboard, url: "vidaplena", Demo: VidaPlenaDemo },
-  { id: "gastronomia", tab: "Gastronomía", client: "La Sazón", detail: "Caja, stock por receta y compras", image: sazonDashboard, url: "lasazon", Demo: LaSazonDemo },
   { id: "distribucion", tab: "Distribución", client: "Campos de Trigo", detail: "Pedidos, producción y entregas", image: camposPedidos, url: "camposdetrigo", Demo: CamposDemo },
 ];
 

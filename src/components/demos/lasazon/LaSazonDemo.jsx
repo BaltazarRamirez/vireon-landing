@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { CapaFila } from "./capas";
 import logo from "./logo.png";
 
 /**
  * Demo interactiva de La Sazón (solución gastronómica de VIREON). Replica la
  * interfaz real (~/Desktop/Trabajos/sistema-la-sazon): tema oscuro cálido,
  * crema como dorado y verde de marca para acciones. Productos y precios salen
- * de la carta pública; pedidos, clientes e insumos son de ejemplo.
+ * de la carta pública; pedidos, clientes e insumos son de ejemplo. Las
+ * hamburguesas y pizzitas del Menú se dibujan capa por capa en SVG (./capas).
  * Diseño fijo de 1280×800: se muestra dentro de ScaledFrame.
  */
 
@@ -49,9 +51,52 @@ const CATS = [
 ];
 
 const INITIAL_ORDERS = [
-  { n: 214, name: "Sofía R.", mode: "Delivery", ago: "hace 4 min", state: "En preparación", tone: "warn" },
-  { n: 213, name: "Consumidor final", mode: "Take away", ago: "hace 9 min", state: "Pendiente", tone: "info" },
-  { n: 212, name: "Lucas M.", mode: "Delivery", ago: "hace 15 min", state: "En camino", tone: "gold" },
+  { n: 214, name: "Sofía R.", mode: "Delivery", channel: "WhatsApp", payment: "Transferencia", time: "21:08", ago: "hace 4 min", total: 29000, state: "En cocina", tone: "warn" },
+  { n: 213, name: "Consumidor final", mode: "Take away", channel: "Mostrador", payment: "Efectivo", time: "21:03", ago: "hace 9 min", total: 14500, state: "Pendiente", tone: "info" },
+  { n: 212, name: "Lucas M.", mode: "Delivery", channel: "App de delivery", payment: "Mercado Pago", time: "20:57", ago: "hace 15 min", total: 31500, state: "En camino", tone: "gold" },
+  { n: 211, name: "Mesa 4", mode: "Salón", channel: "Mostrador", payment: "Débito", time: "20:49", ago: "hace 23 min", total: 41000, state: "En cocina", tone: "warn" },
+];
+
+// Ventas ya cerradas de hoy, para la vista Lista.
+const CLOSED_SALES = [
+  { n: 210, name: "Martina G.", mode: "Delivery", channel: "WhatsApp", payment: "Transferencia", time: "20:41", total: 26500, state: "Entregado", tone: "ok" },
+  { n: 209, name: "Consumidor final", mode: "Take away", channel: "Mostrador", payment: "Efectivo", time: "20:33", total: 12000, state: "Entregado", tone: "ok" },
+  { n: 208, name: "Mesa 2", mode: "Salón", channel: "Mostrador", payment: "Crédito", time: "20:20", total: 52500, state: "Entregado", tone: "ok" },
+  { n: 207, name: "Julián P.", mode: "Delivery", channel: "Teléfono", payment: "Efectivo", time: "20:12", total: 18500, state: "Cancelado", tone: "danger" },
+  { n: 206, name: "Consumidor final", mode: "Take away", channel: "Mostrador", payment: "Mercado Pago", time: "20:05", total: 16000, state: "Entregado", tone: "ok" },
+];
+
+const TABLES = [
+  { n: 1 }, { n: 2, total: 52500, open: 0, since: "20:20" }, { n: 3 }, { n: 4, total: 41000, open: 1, since: "20:49" },
+  { n: 5, total: 23500, open: 1, since: "21:01" }, { n: 6 }, { n: 7 }, { n: 8, total: 61000, open: 2, since: "20:38" },
+  { n: 9 }, { n: 10 }, { n: 11, total: 14500, open: 1, since: "21:06" }, { n: 12 },
+];
+
+const CHANNELS = [
+  { label: "Mostrador", share: 41 },
+  { label: "WhatsApp", share: 33 },
+  { label: "App de delivery", share: 18 },
+  { label: "Teléfono", share: 8 },
+];
+
+const PAY_SHARE = [
+  { label: "Efectivo", share: 36 },
+  { label: "Transferencia", share: 29 },
+  { label: "Mercado Pago", share: 22 },
+  { label: "Débito / crédito", share: 13 },
+];
+
+const BY_CATEGORY = [
+  { label: "Hamburguesitas", share: 58, color: "#fce4b4" },
+  { label: "Pizzitas", share: 27, color: "#1f6b3a" },
+  { label: "Bebidas", share: 10, color: "#6a8f9e" },
+  { label: "Acompañamientos", share: 5, color: "#d4a84a" },
+];
+
+const BURGER_SIZES = [
+  { label: "Simple", share: 46 },
+  { label: "Doble", share: 38 },
+  { label: "Triple", share: 16 },
 ];
 
 const SUPPLIES = [
@@ -133,15 +178,15 @@ function Eyebrow({ children }) {
 const NAV = [
   { id: "dashboard", label: "Dashboard" },
   { id: "ventas", label: "Ventas" },
-  { id: "stock", label: "Stock" },
+  { label: "Stock" },
   { label: "Compras" },
   { label: "Proveedores" },
-  { label: "Menú y recetas" },
+  { id: "menu", label: "Menú y recetas" },
   { label: "Clientes" },
   { label: "Fidelización" },
 ];
 
-function Sidebar({ screen, onNavigate, orders, lowStock }) {
+function Sidebar({ screen, onNavigate, orders }) {
   return (
     <aside className="flex w-60 shrink-0 flex-col" style={{ background: C.void, borderRight: `1px solid ${C.lineSoft}` }}>
       <div className="flex items-center gap-3 px-5 pt-6 pb-5" style={{ borderBottom: `1px solid ${C.lineSoft}` }}>
@@ -171,7 +216,7 @@ function Sidebar({ screen, onNavigate, orders, lowStock }) {
         {NAV.map((item) => {
           const active = item.id === screen;
           const enabled = Boolean(item.id);
-          const count = item.id === "ventas" ? orders : item.id === "stock" ? lowStock : 0;
+          const count = item.id === "ventas" ? orders : 0;
           return (
             <button
               key={item.label}
@@ -212,24 +257,115 @@ function Sidebar({ screen, onNavigate, orders, lowStock }) {
 
 /* -------------------------------- Dashboard ------------------------------- */
 
+function Donut({ data }) {
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  const starts = data.map((_, index) => data.slice(0, index).reduce((sum, item) => sum + (item.share / 100) * circumference, 0));
+  return (
+    <svg viewBox="0 0 140 140" className="size-36 -rotate-90" aria-hidden="true">
+      <circle cx="70" cy="70" r={radius} fill="none" stroke={C.surface2} strokeWidth="18" />
+      {data.map((item, index) => {
+        const length = (item.share / 100) * circumference;
+        return <circle key={item.label} cx="70" cy="70" r={radius} fill="none" stroke={item.color} strokeWidth="18" strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-starts[index]} />;
+      })}
+    </svg>
+  );
+}
+
+function ShareBars({ rows, color }) {
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((row) => (
+        <li key={row.label}>
+          <div className="flex justify-between text-xs">
+            <span style={{ color: C.ink }}>{row.label}</span>
+            <span className="tabular-nums" style={{ color: C.inkSoft }}>
+              {row.share}%
+            </span>
+          </div>
+          <div className="mt-1 h-1.5 rounded-full" style={{ background: C.surface2 }}>
+            <div className="h-1.5 rounded-full" style={{ width: `${row.share}%`, background: color }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const PERIODS = [
+  { id: "hoy", label: "Hoy", title: "Cómo viene el día", scale: 1 },
+  { id: "semana", label: "Semana", title: "Cómo viene la semana", scale: 6.4 },
+  { id: "mes", label: "Mes", title: "Cómo viene el mes", scale: 27.5 },
+];
+
 function DashboardScreen({ orders, sales, onNavigate }) {
+  const [periodId, setPeriodId] = useState("hoy");
+  const period = PERIODS.find((p) => p.id === periodId);
   const max = Math.max(...WEEK.map((d) => d.value));
   const critical = SUPPLIES.filter((s) => s.stock <= s.min);
+  const count = Math.round(sales.count * period.scale);
+  const total = sales.total * period.scale;
   const kpis = [
-    { label: "Ventas · hoy", value: String(sales.count), accent: C.ember },
-    { label: "Ingresos · hoy", value: pesos(sales.total), accent: C.gold },
-    { label: "Ticket promedio", value: pesos(sales.total / sales.count), accent: C.ink },
-    { label: "Margen bruto", value: "64%", accent: C.ok },
-    { label: "Insumos bajos", value: String(critical.length), accent: C.danger },
+    { label: `Ventas · ${period.label.toLowerCase()}`, value: String(count), accent: C.ember, hint: periodId === "hoy" ? "1 cancelada" : `${Math.round(period.scale * 1.4)} canceladas` },
+    { label: `Ingresos · ${period.label.toLowerCase()}`, value: pesos(total), accent: C.gold },
+    { label: "Ticket promedio", value: pesos(total / count), accent: C.ink, hint: `${Math.round(count * 0.42)} clientes identificados` },
+    { label: "Margen bruto", value: "64%", accent: C.ok, hint: "según costo de recetas" },
+    { label: "Insumos bajos", value: String(critical.length), accent: C.danger, hint: critical.slice(0, 2).map((c) => c.name).join(", ") },
   ];
 
   return (
     <div className="space-y-6">
+      <div className="flex items-end justify-between">
+        <div>
+          <Eyebrow>Martes 2 de diciembre</Eyebrow>
+          <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
+            {period.title}
+          </h1>
+        </div>
+        <div className="flex gap-1 rounded-xl p-1" style={{ background: C.void, border: `1px solid ${C.lineSoft}` }}>
+          {PERIODS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPeriodId(p.id)}
+              className="rounded-lg px-3.5 py-1.5 text-xs font-semibold"
+              style={periodId === p.id ? { background: C.gold, color: C.void } : { color: C.inkSoft }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div>
-        <Eyebrow>Martes · demo con datos de ejemplo</Eyebrow>
-        <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
-          Cómo viene el día
-        </h1>
+        <Eyebrow>Necesita atención</Eyebrow>
+        <div className="mt-2 grid grid-cols-3 gap-3">
+          {[
+            { count: critical.length, label: "Insumos bajo el mínimo", detail: critical.map((c) => c.name).slice(0, 3).join(", "), tone: "danger" },
+            { count: orders.length, label: "Pedidos en curso", detail: "Pendientes, en cocina o en camino", tone: "warn", go: "ventas" },
+            { count: 2, label: "Cupones por vencer", detail: "En los próximos 7 días", tone: "info" },
+          ].map((alert) => (
+            <button
+              key={alert.label}
+              type="button"
+              onClick={() => alert.go && onNavigate(alert.go)}
+              className="flex items-center gap-4 rounded-[0.85rem] px-4 py-3 text-left"
+              style={{ background: TONES[alert.tone].bg, border: `1px solid ${TONES[alert.tone].color}40`, cursor: alert.go ? "pointer" : "default" }}
+            >
+              <span className="text-[1.8rem] leading-none font-bold tabular-nums" style={{ color: TONES[alert.tone].color }}>
+                {alert.count}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold" style={{ color: C.ink }}>
+                  {alert.label}
+                </span>
+                <span className="block truncate text-xs" style={{ color: C.inkSoft }}>
+                  {alert.detail}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-5 gap-4">
@@ -237,9 +373,14 @@ function DashboardScreen({ orders, sales, onNavigate }) {
           <Card key={kpi.label} className="relative overflow-hidden p-5">
             <span className="absolute -top-8 -right-8 size-20 rounded-full opacity-10" style={{ background: kpi.accent }} />
             <Eyebrow>{kpi.label}</Eyebrow>
-            <p className="mt-2 text-[1.7rem] leading-tight font-bold tracking-tight tabular-nums" style={{ color: C.ink }}>
+            <p className="mt-2 text-[1.55rem] leading-tight font-bold tracking-tight tabular-nums" style={{ color: C.ink }}>
               {kpi.value}
             </p>
+            {kpi.hint && (
+              <p className="mt-1 truncate text-[11px]" style={{ color: C.inkMute }}>
+                {kpi.hint}
+              </p>
+            )}
           </Card>
         ))}
       </div>
@@ -253,10 +394,7 @@ function DashboardScreen({ orders, sales, onNavigate }) {
                 <span className="text-[11px] tabular-nums" style={{ color: C.inkSoft }}>
                   {day.value}
                 </span>
-                <div
-                  className="w-full rounded-t-md"
-                  style={{ height: `${(day.value / max) * 130}px`, background: day.label === "Hoy" ? C.gold : "rgba(31,107,58,0.75)" }}
-                />
+                <div className="w-full rounded-t-md" style={{ height: `${(day.value / max) * 130}px`, background: day.label === "Hoy" ? C.gold : "rgba(31,107,58,0.75)" }} />
                 <span className="text-[11px]" style={{ color: C.inkMute }}>
                   {day.label}
                 </span>
@@ -265,28 +403,36 @@ function DashboardScreen({ orders, sales, onNavigate }) {
           </div>
         </Card>
         <Card>
-          <CardHead title="Lo que más se vendió" right="hoy" />
-          <ul className="space-y-3 px-5 py-4">
-            {TOP.map((item, index) => (
-              <li key={item.name} className="flex items-center gap-3">
-                <span className="flex size-7 items-center justify-center rounded-full text-xs font-bold" style={{ background: index === 0 ? C.gold : C.surface2, color: index === 0 ? C.void : C.ink }}>
-                  {index + 1}
-                </span>
-                <span className="flex-1 text-sm" style={{ color: C.ink }}>
-                  {item.name}
-                </span>
-                <span className="text-sm tabular-nums" style={{ color: C.inkSoft }}>
-                  {item.units} u.
-                </span>
-              </li>
-            ))}
-          </ul>
+          <CardHead title="Por categoría" />
+          <div className="flex items-center gap-4 px-5 py-4">
+            <Donut data={BY_CATEGORY} />
+            <ul className="space-y-2 text-xs">
+              {BY_CATEGORY.map((item) => (
+                <li key={item.label} className="flex items-center gap-2">
+                  <span className="size-2.5 rounded-sm" style={{ background: item.color }} />
+                  <span style={{ color: C.ink }}>{item.label}</span>
+                  <span style={{ color: C.inkSoft }}>{item.share}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="px-5 pb-4">
+            <Eyebrow>Hamburguesas por tamaño</Eyebrow>
+            <div className="mt-2 flex h-2 overflow-hidden rounded-full">
+              {BURGER_SIZES.map((size, index) => (
+                <span key={size.label} style={{ width: `${size.share}%`, background: [C.gold, C.goldDim, C.ember][index] }} />
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px]" style={{ color: C.inkSoft }}>
+              {BURGER_SIZES.map((size) => `${size.label} ${size.share}%`).join(" · ")}
+            </p>
+          </div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-3 gap-5">
         <Card>
-          <CardHead title="En curso" right={`${orders.length} pedidos`} />
+          <CardHead title="En curso" right={<button type="button" onClick={() => onNavigate("ventas")} style={{ color: C.gold }}>Ir a la cola →</button>} />
           <ul>
             {orders.slice(0, 4).map((order) => (
               <li key={order.n} className="flex items-center justify-between px-5 py-2.5" style={{ borderTop: `1px solid ${C.lineSoft}` }}>
@@ -304,22 +450,39 @@ function DashboardScreen({ orders, sales, onNavigate }) {
           </ul>
         </Card>
         <Card>
-          <CardHead title="Stock crítico" right={<button type="button" onClick={() => onNavigate("stock")} style={{ color: C.gold }}>Ver stock →</button>} />
-          <ul>
-            {critical.slice(0, 4).map((item) => (
-              <li key={item.id} className="flex items-center justify-between px-5 py-2.5" style={{ borderTop: `1px solid ${C.lineSoft}` }}>
-                <div>
-                  <p className="text-sm font-medium" style={{ color: C.ink }}>
-                    {item.name}
-                  </p>
-                  <p className="text-xs" style={{ color: C.inkSoft }}>
-                    quedan {item.stock} {item.unit} · mín. {item.min} {item.unit}
-                  </p>
-                </div>
-                <Chip tone={item.days < 1.5 ? "danger" : "warn"}>{item.days < 1 ? "Menos de 1 día" : `${Math.floor(item.days)} día${Math.floor(item.days) === 1 ? "" : "s"}`}</Chip>
+          <CardHead title="Lo que más se vendió" right={<button type="button" onClick={() => onNavigate("menu")} style={{ color: C.gold }}>Ver menú →</button>} />
+          <ul className="space-y-3 px-5 py-4">
+            {TOP.map((item, index) => (
+              <li key={item.name} className="flex items-center gap-3">
+                <span className="flex size-7 items-center justify-center rounded-full text-xs font-bold" style={{ background: index === 0 ? C.gold : C.surface2, color: index === 0 ? C.void : C.ink }}>
+                  {index + 1}
+                </span>
+                <span className="flex-1 text-sm" style={{ color: C.ink }}>
+                  {item.name}
+                </span>
+                <span className="text-sm tabular-nums" style={{ color: C.inkSoft }}>
+                  {Math.round(item.units * period.scale)} u.
+                </span>
               </li>
             ))}
           </ul>
+        </Card>
+        <Card>
+          <CardHead title="Canal y pago" />
+          <div className="grid grid-cols-2 gap-5 px-5 py-4">
+            <div>
+              <p className="mb-3 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: C.goldDim }}>
+                Por dónde compran
+              </p>
+              <ShareBars rows={CHANNELS} color={C.ember} />
+            </div>
+            <div>
+              <p className="mb-3 text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color: C.goldDim }}>
+                Cómo pagan
+              </p>
+              <ShareBars rows={PAY_SHARE} color={C.gold} />
+            </div>
+          </div>
         </Card>
       </div>
     </div>
@@ -545,126 +708,377 @@ function SaleScreen({ nextNumber, onConfirm }) {
 /* --------------------------------- Ventas --------------------------------- */
 
 const NEXT_STATE = {
-  Pendiente: { state: "En preparación", tone: "warn" },
-  "En preparación": { state: "En camino", tone: "gold" },
+  Pendiente: { state: "En cocina", tone: "warn" },
+  "En cocina": { state: "En camino", tone: "gold" },
   "En camino": { state: "Entregado", tone: "ok" },
 };
 
-function OrdersScreen({ orders, onAdvance }) {
+function Summary({ label, value, detail }) {
   return (
-    <div className="space-y-5">
-      <div>
-        <Eyebrow>Cola de pedidos</Eyebrow>
-        <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
-          Ventas en curso
-        </h1>
-        <p className="mt-1 text-sm" style={{ color: C.inkSoft }}>
-          Avanzá cada pedido: pendiente → en preparación → en camino → entregado.
+    <Card className="px-5 py-4">
+      <Eyebrow>{label}</Eyebrow>
+      <p className="mt-1.5 text-[1.4rem] font-bold tabular-nums" style={{ color: C.ink }}>
+        {value}
+      </p>
+      {detail && (
+        <p className="text-[11px]" style={{ color: C.inkMute }}>
+          {detail}
         </p>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        {orders.map((order) => {
-          const next = NEXT_STATE[order.state];
-          return (
-            <Card key={order.n} className="flex flex-col p-5">
-              <div className="flex items-start justify-between">
-                <p className="text-2xl font-bold" style={{ color: C.ink }}>
-                  #{order.n}
-                </p>
-                <Chip tone={order.tone}>{order.state}</Chip>
-              </div>
-              <p className="mt-2 text-sm font-medium" style={{ color: C.ink }}>
-                {order.name}
-              </p>
-              <p className="text-xs" style={{ color: C.inkSoft }}>
-                {order.mode} · {order.ago}
-              </p>
-              {next ? (
-                <button
-                  type="button"
-                  onClick={() => onAdvance(order.n, next)}
-                  className="mt-5 rounded-lg py-2 text-sm font-semibold"
-                  style={{ background: C.surface2, color: C.ink, border: `1px solid ${C.line}` }}
-                >
-                  Pasar a “{next.state}”
-                </button>
-              ) : (
-                <p className="mt-5 text-center text-xs" style={{ color: C.ok }}>
-                  Pedido cerrado
-                </p>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-    </div>
+      )}
+    </Card>
   );
 }
 
-/* ---------------------------------- Stock --------------------------------- */
-
-function StockScreen() {
-  const [onlyLow, setOnlyLow] = useState(false);
-  const rows = onlyLow ? SUPPLIES.filter((item) => item.stock <= item.min) : SUPPLIES;
+function OrdersScreen({ orders, onAdvance, onNew }) {
+  const [view, setView] = useState("cola");
+  const open = orders.filter((o) => o.state !== "Entregado");
+  const all = [...orders, ...CLOSED_SALES];
+  const valid = all.filter((o) => o.state !== "Cancelado");
+  const income = valid.reduce((sum, o) => sum + o.total, 0);
+  const busy = TABLES.filter((t) => t.total);
 
   return (
     <div className="space-y-5">
       <div className="flex items-end justify-between">
         <div>
-          <Eyebrow>Insumos</Eyebrow>
-          <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
-            Stock
+          <h1 className="text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
+            Ventas
           </h1>
           <p className="mt-1 text-sm" style={{ color: C.inkSoft }}>
-            Cada venta descuenta los insumos de su receta. Los días se calculan con el consumo real.
+            {view === "cola" ? "Cola del momento" : view === "mesas" ? "Pedidos por mesa · total a cobrar" : "Hoy"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setOnlyLow((value) => !value)}
-          className="rounded-lg px-4 py-2 text-sm font-semibold"
-          style={onlyLow ? { background: C.gold, color: C.void } : { background: C.surface2, color: C.ink, border: `1px solid ${C.line}` }}
-        >
-          {onlyLow ? "Ver todos" : "Solo bajo mínimo"}
+        <button type="button" onClick={onNew} className="rounded-lg px-4 py-2 text-sm font-semibold" style={{ background: C.ember, color: C.ink }}>
+          + Nueva venta
         </button>
       </div>
-      <Card className="overflow-hidden">
-        <table className="w-full text-sm">
-          <thead style={{ background: "rgba(0,0,0,0.18)" }}>
-            <tr>
-              {["Insumo", "Stock", "Mínimo", "Cobertura", "Estado"].map((head, index) => (
-                <th key={head} className={`px-4 py-3 text-[0.68rem] font-semibold tracking-[0.06em] uppercase ${index > 0 && index < 4 ? "text-right" : "text-left"}`} style={{ color: C.inkMute }}>
-                  {head}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item) => {
-              const tone = item.stock <= 0 || item.days < 1.5 ? "danger" : item.stock <= item.min ? "warn" : "ok";
-              return (
-                <tr key={item.id} style={{ borderTop: `1px solid ${C.lineSoft}` }}>
-                  <td className="px-4 py-3 font-medium" style={{ color: C.ink }}>
-                    {item.name}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums" style={{ color: C.ink }}>
-                    {item.stock} {item.unit}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums" style={{ color: C.inkSoft }}>
-                    {item.min} {item.unit}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums" style={{ color: C.inkSoft }}>
-                    {item.stock <= 0 ? "—" : `${item.days.toFixed(1)} días`}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Chip tone={tone}>{item.stock <= 0 ? "Sin stock" : item.stock <= item.min ? "Reponer" : "En orden"}</Chip>
-                  </td>
+
+      <div className="flex w-fit gap-1 rounded-xl p-1" style={{ background: C.surface, border: `1px solid ${C.lineSoft}` }}>
+        {[
+          { id: "cola", label: `Cola (${open.length})` },
+          { id: "mesas", label: "Mesas" },
+          { id: "lista", label: "Lista" },
+        ].map((tab) => (
+          <button key={tab.id} type="button" onClick={() => setView(tab.id)} className="rounded-lg px-3.5 py-1.5 text-xs font-medium" style={view === tab.id ? { background: C.ink, color: C.void } : { color: C.inkSoft }}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {view === "cola" && (
+        <div className="grid grid-cols-4 gap-4">
+          {["Pendiente", "En cocina", "En camino", "Entregado"].map((column) => {
+            const items = orders.filter((o) => o.state === column);
+            return (
+              <div key={column}>
+                <div className="mb-2 flex items-center justify-between px-1">
+                  <span className="text-xs font-semibold tracking-[0.06em] uppercase" style={{ color: C.goldDim }}>
+                    {column}
+                  </span>
+                  <span className="text-xs tabular-nums" style={{ color: C.inkMute }}>
+                    {items.length}
+                  </span>
+                </div>
+                <div className="space-y-3">
+                  {items.map((order) => {
+                    const next = NEXT_STATE[order.state];
+                    return (
+                      <Card key={order.n} className="p-4">
+                        <div className="flex items-start justify-between">
+                          <p className="text-xl font-bold" style={{ color: C.ink }}>
+                            #{order.n}
+                          </p>
+                          <span className="text-sm font-semibold tabular-nums" style={{ color: C.gold }}>
+                            {pesos(order.total)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm font-medium" style={{ color: C.ink }}>
+                          {order.name}
+                        </p>
+                        <p className="text-xs" style={{ color: C.inkSoft }}>
+                          {order.mode} · {order.channel} · {order.ago}
+                        </p>
+                        {next && (
+                          <button type="button" onClick={() => onAdvance(order.n, next)} className="mt-3 w-full rounded-lg py-1.5 text-xs font-semibold" style={{ background: C.surface2, color: C.ink, border: `1px solid ${C.line}` }}>
+                            Pasar a “{next.state}”
+                          </button>
+                        )}
+                      </Card>
+                    );
+                  })}
+                  {items.length === 0 && (
+                    <div className="rounded-[0.85rem] py-6 text-center text-xs" style={{ border: `1px dashed ${C.line}`, color: C.inkMute }}>
+                      Sin pedidos
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {view === "mesas" && (
+        <>
+          <div className="grid grid-cols-4 gap-3">
+            <Summary label="Mesas del salón" value="12" />
+            <Summary label="Con pedidos" value={String(busy.length)} detail={`${12 - busy.length} libres`} />
+            <Summary label="Total a cobrar" value={pesos(busy.reduce((a, t) => a + t.total, 0))} />
+            <Summary label="Pedidos abiertos" value={String(busy.reduce((a, t) => a + t.open, 0))} />
+          </div>
+          <div className="grid grid-cols-6 gap-3">
+            {TABLES.map((table) => (
+              <Card key={table.n} className="flex aspect-square flex-col justify-between p-3.5" >
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-bold" style={{ color: table.total ? C.ink : C.inkMute }}>
+                    Mesa {table.n}
+                  </span>
+                  <span className="size-2 rounded-full" style={{ background: table.total ? (table.open ? C.warn : C.ok) : C.line }} />
+                </div>
+                {table.total ? (
+                  <div>
+                    <p className="text-base font-bold tabular-nums" style={{ color: C.gold }}>
+                      {pesos(table.total)}
+                    </p>
+                    <p className="text-[11px]" style={{ color: C.inkSoft }}>
+                      desde {table.since} · {table.open ? `${table.open} en cocina` : "para cobrar"}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs" style={{ color: C.inkMute }}>
+                    Libre
+                  </p>
+                )}
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+
+      {view === "lista" && (
+        <>
+          <div className="grid grid-cols-4 gap-3">
+            <Summary label="Ventas" value={String(valid.length)} detail={`${all.length - valid.length} cancelada`} />
+            <Summary label="Ingresos" value={pesos(income)} />
+            <Summary label="Ticket promedio" value={pesos(income / valid.length)} />
+            <Summary label="Regalado con cupones" value={pesos(3500)} />
+          </div>
+          <Card className="overflow-hidden">
+            <table className="w-full text-sm">
+              <thead style={{ background: "rgba(0,0,0,0.18)" }}>
+                <tr>
+                  {["#", "Hora", "Cliente", "Modalidad", "Canal", "Pago", "Total", "Estado"].map((head) => (
+                    <th key={head} className={`px-4 py-3 text-[0.68rem] font-semibold tracking-[0.06em] uppercase ${head === "Total" ? "text-right" : "text-left"}`} style={{ color: C.inkMute }}>
+                      {head}
+                    </th>
+                  ))}
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Card>
+              </thead>
+              <tbody>
+                {all.map((sale) => (
+                  <tr key={sale.n} style={{ borderTop: `1px solid ${C.lineSoft}`, opacity: sale.state === "Cancelado" ? 0.55 : 1 }}>
+                    <td className="px-4 py-2.5 font-semibold" style={{ color: C.ink }}>
+                      #{sale.n}
+                    </td>
+                    <td className="px-4 py-2.5 tabular-nums" style={{ color: C.inkSoft }}>
+                      {sale.time}
+                    </td>
+                    <td className="px-4 py-2.5" style={{ color: C.ink }}>
+                      {sale.name}
+                    </td>
+                    <td className="px-4 py-2.5" style={{ color: C.inkSoft }}>
+                      {sale.mode}
+                    </td>
+                    <td className="px-4 py-2.5" style={{ color: C.inkSoft }}>
+                      {sale.channel}
+                    </td>
+                    <td className="px-4 py-2.5" style={{ color: C.inkSoft }}>
+                      {sale.payment}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-semibold tabular-nums" style={{ color: C.ink }}>
+                      {pesos(sale.total)}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Chip tone={sale.tone}>{sale.state}</Chip>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------ Menú y recetas ----------------------------- */
+
+// Recetas por capas (de arriba hacia abajo). En doble y triple se repite
+// cheddar + carne, igual que en el editor real.
+const RECIPES = [
+  { id: "r1", cat: "hamburguesa", name: "La Sazón", desc: "Cheddar, panceta ahumada, salsa La Sazón", top: ["panceta"], sauce: ["salsa_sazon"], cheese: 1, prices: [12000, 14500, 16000], costs: [3400, 5100, 6600], sold: 58 },
+  { id: "r2", cat: "hamburguesa", name: "Americana", desc: "Cheddar, panceta ahumada, huevo a la chapa, salsita triple", top: ["huevo", "panceta"], sauce: ["salsa_triple"], cheese: 1, prices: [12000, 14500, 16000], costs: [3400, 5100, 6600], sold: 36 },
+  { id: "r3", cat: "hamburguesa", name: "Clásica", desc: "Cheddar, huevo a punto, lechuga, tomate, cebolla morada, salsa triple", top: ["lechuga", "tomate", "cebolla_morada", "huevo"], sauce: ["salsa_triple"], cheese: 1, prices: [12000, 14500, 16000], costs: [3200, 4800, 6200], sold: 64 },
+  { id: "r4", cat: "hamburguesa", name: "BBQ Onion", desc: "Cheddar, panceta ahumada, barbacoa, aros de cebolla", top: ["aros", "panceta"], sauce: ["bbq"], cheese: 1, prices: [12000, 14500, 16000], costs: [3500, 5200, 6800], sold: 28 },
+  { id: "r5", cat: "hamburguesa", name: "La Culposa", desc: "Salsa de panceta, crispy crocante, panceta, doble cheddar", top: ["crispy", "panceta"], sauce: ["salsa_panceta"], cheese: 2, prices: [12000, 14500, 16000], costs: [3800, 5600, 7200], sold: 45 },
+  { id: "r6", cat: "hamburguesa", name: "Caramelizada", desc: "Cheddar, panceta, cebolla caramelizada a la chapa, salsita triple", top: ["cebolla_caramelizada", "panceta"], sauce: ["salsa_triple"], cheese: 1, prices: [12000, 14500, 16000], costs: [3300, 5000, 6500], sold: 31 },
+  { id: "r7", cat: "hamburguesa", name: "Onion Pickles Lover", desc: "Cebolla, pepinos encurtidos, cheddar, panceta, mostaza y ketchup", top: ["cebolla", "pepinos", "panceta"], sauce: ["mostaza"], cheese: 1, prices: [12000, 14500, 16000], costs: [3300, 5000, 6500], sold: 27 },
+  { id: "p1", cat: "pizzita", name: "Margarita", desc: "Salsa de tomate, muzza, albahaca, oliva", layers: ["oliva", "albahaca", "muzza", "salsa_tomate", "masa"], prices: [13000, 15000], costs: [3100, 5800], sold: 30 },
+  { id: "p2", cat: "pizzita", name: "Pepperoni", desc: "Salsa de tomate, muzza, pepperonis", layers: ["pepperoni", "muzza", "salsa_tomate", "masa"], prices: [13000, 15000], costs: [3500, 6600], sold: 38 },
+  { id: "p3", cat: "pizzita", name: "Jamón y Morrones", desc: "Salsa de tomate, muzza, jamón, morrones asados, oliva", layers: ["oliva", "morrones", "jamon", "muzza", "salsa_tomate", "masa"], prices: [14000, 16000], costs: [3900, 7400], sold: 26 },
+  { id: "p4", cat: "pizzita", name: "Cherrys y Albahaca", desc: "Salsa de tomate, muzza, cherrys, albahaca, oliva", layers: ["oliva", "albahaca", "cherry", "muzza", "salsa_tomate", "masa"], prices: [14000, 16000], costs: [3600, 6800], sold: 19 },
+  { id: "p5", cat: "pizzita", name: "3 Quesos", desc: "Muzza, parmesano, queso azul, oliva", layers: ["oliva", "azul", "parmesano", "muzza", "masa"], prices: [13000, 16000], costs: [3800, 7200], sold: 24 },
+  { id: "p6", cat: "pizzita", name: "Fugazza", desc: "Salsa de tomate, muzza, cebollita en pluma", layers: ["cebolla_pluma", "muzza", "salsa_tomate", "masa"], prices: [13000, 15000], costs: [3200, 6000], sold: 21 },
+];
+
+function layersFor(recipe, sizeIndex) {
+  if (recipe.cat === "pizzita") return recipe.layers;
+  const stack = ["pan_arriba", ...recipe.top, ...recipe.sauce];
+  for (let i = 0; i <= sizeIndex; i += 1) {
+    for (let c = 0; c < recipe.cheese; c += 1) stack.push("cheddar");
+    stack.push("carne");
+  }
+  return [...stack, "pan_abajo"];
+}
+
+const marginOf = (price, cost) => Math.round(((price - cost) / price) * 100);
+const marginTone = (margin) => (margin >= 70 ? "ok" : margin >= 60 ? "gold" : "warn");
+
+function MenuScreen() {
+  const [cat, setCat] = useState("hamburguesa");
+  const [selectedId, setSelectedId] = useState("r1");
+  const [sizeIndex, setSizeIndex] = useState(0);
+  const list = RECIPES.filter((r) => r.cat === cat);
+  const recipe = RECIPES.find((r) => r.id === selectedId) ?? list[0];
+  const size = Math.min(sizeIndex, recipe.prices.length - 1);
+  const layers = layersFor(recipe, size);
+  const margin = marginOf(recipe.prices[size], recipe.costs[size]);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-[2rem] leading-tight font-bold tracking-tight" style={{ color: C.ink }}>
+          Menú y recetas
+        </h1>
+        <p className="mt-1 text-sm" style={{ color: C.inkSoft }}>
+          Precios, costo de cada producto según su receta y margen por tamaño.
+        </p>
+      </div>
+
+      <div className="flex w-fit gap-1.5 rounded-xl p-1" style={{ background: C.void, border: `1px solid ${C.lineSoft}` }}>
+        {[
+          { id: "hamburguesa", label: "Hamburguesitas" },
+          { id: "pizzita", label: "Pizzitas" },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setCat(tab.id);
+              setSelectedId(RECIPES.find((r) => r.cat === tab.id).id);
+              setSizeIndex(0);
+            }}
+            className="rounded-lg px-3.5 py-1.5 text-xs font-semibold"
+            style={cat === tab.id ? { background: C.gold, color: C.void } : { color: C.inkSoft }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-[1.35fr_1fr] gap-5">
+        <Card className="overflow-hidden">
+          <table className="w-full text-sm">
+            <thead style={{ background: "rgba(0,0,0,0.18)" }}>
+              <tr>
+                {["Producto", ...SIZES[cat], "Margen"].map((head, index) => (
+                  <th key={head} className={`px-3 py-3 text-[0.68rem] font-semibold tracking-[0.06em] uppercase ${index ? "text-right" : "text-left"}`} style={{ color: C.inkMute }}>
+                    {head}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((item) => {
+                const active = item.id === recipe.id;
+                const m = marginOf(item.prices[0], item.costs[0]);
+                return (
+                  <tr key={item.id} onClick={() => setSelectedId(item.id)} className="cursor-pointer" style={{ borderTop: `1px solid ${C.lineSoft}`, background: active ? "rgba(252,228,180,0.07)" : "transparent" }}>
+                    <td className="px-3 py-2.5">
+                      <p className="font-semibold" style={{ color: active ? C.gold : C.ink }}>
+                        {item.name}
+                      </p>
+                      <p className="max-w-[13rem] truncate text-[11px]" style={{ color: C.inkMute }}>
+                        {item.sold} vendidas en 30 días
+                      </p>
+                    </td>
+                    {item.prices.map((price, index) => (
+                      <td key={index} className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums" style={{ color: C.ink }}>
+                        {pesos(price)}
+                      </td>
+                    ))}
+                    <td className="px-3 py-2.5 text-right">
+                      <Chip tone={marginTone(m)}>{m}%</Chip>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <Eyebrow>{cat === "hamburguesa" ? "Hamburguesa armada" : "Pizzita armada"}</Eyebrow>
+              <h2 className="mt-1 text-xl font-bold" style={{ color: C.ink }}>
+                {recipe.name}
+              </h2>
+            </div>
+            <div className="flex gap-1 rounded-lg p-1" style={{ background: C.void }}>
+              {SIZES[cat].map((label, index) => (
+                <button key={label} type="button" onClick={() => setSizeIndex(index)} className="rounded-md px-2.5 py-1 text-[11px] font-semibold" style={size === index ? { background: C.gold, color: C.void } : { color: C.inkSoft }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div key={`${recipe.id}-${size}`} className="mt-4 rounded-xl px-3 py-4" style={{ background: C.char }}>
+            {layers.map((capa, index) => (
+              <CapaFila key={`${capa}-${index}`} capa={capa} first={index === 0} overlap={cat === "pizzita" ? -6 : -10} />
+            ))}
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-lg py-2" style={{ background: C.surface2 }}>
+              <p className="text-[11px]" style={{ color: C.inkMute }}>
+                Precio
+              </p>
+              <p className="font-bold tabular-nums" style={{ color: C.ink }}>
+                {pesos(recipe.prices[size])}
+              </p>
+            </div>
+            <div className="rounded-lg py-2" style={{ background: C.surface2 }}>
+              <p className="text-[11px]" style={{ color: C.inkMute }}>
+                Costo receta
+              </p>
+              <p className="font-bold tabular-nums" style={{ color: C.ink }}>
+                {pesos(recipe.costs[size])}
+              </p>
+            </div>
+            <div className="rounded-lg py-2" style={{ background: C.surface2 }}>
+              <p className="text-[11px]" style={{ color: C.inkMute }}>
+                Margen
+              </p>
+              <p className="font-bold tabular-nums" style={{ color: TONES[marginTone(margin)].color }}>
+                {margin}%
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -672,13 +1086,15 @@ function StockScreen() {
 /* ---------------------------------- Demo ---------------------------------- */
 
 function LaSazonDemo() {
-  const [screen, setScreen] = useState("dashboard");
+  // Arranca en el Menú: las hamburguesas armadas son lo más visual.
+  const [screen, setScreen] = useState("menu");
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [sales, setSales] = useState({ count: 33, total: 486500 });
   const nextNumber = Math.max(...orders.map((order) => order.n)) + 1;
 
   const confirm = (sale) => {
-    setOrders((prev) => [{ n: sale.n, name: "Consumidor final", mode: sale.mode, ago: "recién", state: "Pendiente", tone: "info" }, ...prev]);
+    const time = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+    setOrders((prev) => [{ n: sale.n, name: "Consumidor final", mode: sale.mode, channel: "Mostrador", payment: sale.payment, time, total: sale.total, ago: "recién", state: "Pendiente", tone: "info" }, ...prev]);
     setSales((prev) => ({ count: prev.count + 1, total: prev.total + sale.total }));
   };
   const advance = (n, next) => setOrders((prev) => prev.map((order) => (order.n === n ? { ...order, ...next } : order)));
@@ -686,12 +1102,12 @@ function LaSazonDemo() {
 
   return (
     <div className="flex h-[800px] w-[1280px] overflow-hidden text-left antialiased" style={{ background: C.char, color: C.ink }}>
-      <Sidebar screen={screen} onNavigate={setScreen} orders={open} lowStock={SUPPLIES.filter((s) => s.stock <= s.min).length} />
+      <Sidebar screen={screen} onNavigate={setScreen} orders={open} />
       <main className="flex-1 overflow-y-auto px-9 py-8">
         {screen === "dashboard" && <DashboardScreen orders={orders.filter((o) => o.state !== "Entregado")} sales={sales} onNavigate={setScreen} />}
         {screen === "venta" && <SaleScreen nextNumber={nextNumber} onConfirm={confirm} />}
-        {screen === "ventas" && <OrdersScreen orders={orders} onAdvance={advance} />}
-        {screen === "stock" && <StockScreen />}
+        {screen === "ventas" && <OrdersScreen orders={orders} onAdvance={advance} onNew={() => setScreen("venta")} />}
+        {screen === "menu" && <MenuScreen />}
       </main>
     </div>
   );

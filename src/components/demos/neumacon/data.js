@@ -2,16 +2,16 @@
 // precios, clientes y movimientos. No sale de la base real del cliente.
 
 export const PRODUCTS = [
-  { id: "p1", code: "NEU-17565-14", name: "Pirelli Cinturato P1 175/65 R14", category: "Auto", cash: 148900, card: 163800, stock: 18, min: 6 },
-  { id: "p2", code: "NEU-18565-15", name: "Pirelli Cinturato P1 185/65 R15", category: "Auto", cash: 167500, card: 184200, stock: 4, min: 6 },
-  { id: "p3", code: "NEU-19555-16", name: "Pirelli Cinturato P7 195/55 R16", category: "Auto", cash: 214300, card: 235700, stock: 9, min: 4 },
-  { id: "p4", code: "NEU-20555-16", name: "Pirelli P7 205/55 R16", category: "Auto", cash: 236800, card: 260500, stock: 0, min: 4 },
-  { id: "p5", code: "NEU-22565-17", name: "Pirelli Scorpion Verde 225/65 R17", category: "SUV", cash: 318400, card: 350200, stock: 7, min: 4 },
-  { id: "p6", code: "NEU-24575-16", name: "Pirelli Scorpion ATR 245/75 R16", category: "Camioneta", cash: 356900, card: 392600, stock: 2, min: 4 },
-  { id: "p7", code: "NEU-26570-16", name: "Pirelli Scorpion ATR 265/70 R16", category: "Camioneta", cash: 389200, card: 428100, stock: 11, min: 4 },
-  { id: "p8", code: "NEU-21575-17", name: "Pirelli Chrono 215/75 R17.5", category: "Utilitario", cash: 298700, card: 328500, stock: 6, min: 2 },
-  { id: "p9", code: "BAT-12X75", name: "Batería 12x75 libre mantenimiento", category: "Baterías", cash: 132600, card: 145800, stock: 3, min: 3 },
-  { id: "p10", code: "SER-ALIN", name: "Alineación y balanceo", category: "Servicios", cash: 28000, card: 30800, stock: 99, min: 0 },
+  { id: "p1", code: "NEU-17565-14", name: "Pirelli Cinturato P1 175/65 R14", category: "Auto", cash: 148900, card: 163800, stock: 18, min: 6, cost: 98400, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p2", code: "NEU-18565-15", name: "Pirelli Cinturato P1 185/65 R15", category: "Auto", cash: 167500, card: 184200, stock: 4, min: 6, cost: 110600, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p3", code: "NEU-19555-16", name: "Pirelli Cinturato P7 195/55 R16", category: "Auto", cash: 214300, card: 235700, stock: 9, min: 4, cost: 141200, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p4", code: "NEU-20555-16", name: "Pirelli P7 205/55 R16", category: "Auto", cash: 236800, card: 260500, stock: 0, min: 4, cost: 156300, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p5", code: "NEU-22565-17", name: "Pirelli Scorpion Verde 225/65 R17", category: "SUV", cash: 318400, card: 350200, stock: 7, min: 4, cost: 210100, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p6", code: "NEU-24575-16", name: "Pirelli Scorpion ATR 245/75 R16", category: "Camioneta", cash: 356900, card: 392600, stock: 2, min: 4, cost: 235500, supplier: "Del Sur Distribuciones" },
+  { id: "p7", code: "NEU-26570-16", name: "Pirelli Scorpion ATR 265/70 R16", category: "Camioneta", cash: 389200, card: 428100, stock: 11, min: 4, cost: 256900, supplier: "Del Sur Distribuciones" },
+  { id: "p8", code: "NEU-21575-17", name: "Pirelli Chrono 215/75 R17.5", category: "Utilitario", cash: 298700, card: 328500, stock: 6, min: 2, cost: 197100, supplier: "Pirelli Neumáticos SAIC" },
+  { id: "p9", code: "BAT-12X75", name: "Batería 12x75 libre mantenimiento", category: "Baterías", cash: 132600, card: 145800, stock: 3, min: 3, cost: 87500, supplier: "Baterías del Norte" },
+  { id: "p10", code: "SER-ALIN", name: "Alineación y balanceo", category: "Servicios", cash: 28000, card: 30800, stock: 99, min: 0, cost: 0, supplier: "—" },
 ];
 
 export const RECENT_SALES = [

@@ -18,6 +18,11 @@ const CASES = [
     featured: true,
   },
   {
+    project: byId("la-sazon"),
+    Demo: demos["la-sazon"],
+    slug: "lasazon/dashboard",
+  },
+  {
     project: byId("vida-plena"),
     Demo: demos["vida-plena"],
     slug: "vidaplena/dashboard",
@@ -46,11 +51,6 @@ const CASES = [
     project: byId("neumacon"),
     Demo: demos["neumacon"],
     slug: "neumacon/panel",
-  },
-  {
-    project: byId("la-sazon"),
-    Demo: demos["la-sazon"],
-    slug: "lasazon/dashboard",
   },
 ];
 
