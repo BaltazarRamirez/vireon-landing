@@ -1,10 +1,8 @@
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { clients } from "../../data/clients";
-import { featuredProjects, flagshipProject } from "../../data/projects";
-import { projectScreens } from "../../data/screens";
+import { featuredProjects } from "../../data/projects";
 import { useReveal } from "../../hooks/useReveal";
-import AppScreen from "./AppScreen";
-import ScaledFrame from "./ScaledFrame";
 
 // Casos al estilo de fueled.com: tarjetas grandes, la captura real ocupa toda
 // la tarjeta y el texto va encima, abajo a la izquierda. En mobile el texto va
@@ -75,33 +73,6 @@ function CaseText({ eyebrow, name, tagline, logo, large = false }) {
   );
 }
 
-function FlagshipCard({ onOpen }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(flagshipProject)}
-      className="reveal group relative block w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0a0a0b] text-left transition-colors hover:border-blue-500/40"
-    >
-      <div className="relative overflow-hidden sm:aspect-[16/9]">
-        <div className="origin-top transition duration-700 group-hover:scale-[1.02]">
-          <ScaledFrame width={1280} height={800}>
-            <AppScreen screen={projectScreens.hotelus} />
-          </ScaledFrame>
-        </div>
-        <div className="absolute inset-0 hidden bg-gradient-to-t from-black from-15% via-black/60 via-45% to-transparent sm:block" />
-      </div>
-      <div className="p-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-10">
-        <CaseText
-          large
-          eyebrow={`${flagshipProject.badge} · ${flagshipProject.category}`}
-          name={flagshipProject.name}
-          tagline={flagshipProject.tagline}
-        />
-      </div>
-    </button>
-  );
-}
-
 function ImageCard({ project, onOpen, wide = false }) {
   return (
     <button
@@ -129,36 +100,15 @@ function ImageCard({ project, onOpen, wide = false }) {
   );
 }
 
-function LogoCard({ project, onOpen }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(project)}
-      className="reveal group flex items-center gap-6 rounded-3xl border border-white/10 bg-[#0a0a0b] p-6 text-left transition hover:border-blue-500/40 sm:p-8"
-    >
-      <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white/[0.04] p-3">
-        <img src={project.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[11px] font-medium tracking-[0.18em] text-zinc-500 uppercase">{project.category}</span>
-        <span className="mt-1 block text-xl font-semibold tracking-[-0.03em] text-white">{project.name}</span>
-        <span className="mt-2 line-clamp-2 block text-[14px] leading-6 text-zinc-400">{project.tagline}</span>
-      </span>
-    </button>
-  );
-}
+// En la principal van solo tres casos (el más visual primero, a lo ancho);
+// el resto está en /proyectos.
+const HOME_CASES = ["la-sazon", "neumacon", "vida-plena"];
 
 function Showcase({ onOpenProject }) {
   const rootRef = useRef(null);
   useReveal(rootRef);
 
-  const leadIds = ["neumacon", "vida-plena"];
-  const leadProjects = leadIds
-    .map((id) => featuredProjects.find((project) => project.id === id))
-    .filter(Boolean);
-  const rest = featuredProjects.filter((project) => !leadIds.includes(project.id));
-  const restWithImage = rest.filter(coverOf);
-  const restWithoutImage = rest.filter((project) => !coverOf(project));
+  const [lead, ...rest] = HOME_CASES.map((id) => featuredProjects.find((project) => project.id === id)).filter(Boolean);
 
   return (
     <section ref={rootRef} id="clientes" className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
@@ -171,22 +121,17 @@ function Showcase({ onOpenProject }) {
             <span className="text-zinc-500"> para negocios reales</span><span className="text-blue-500">.</span>
           </h2>
         </div>
-        <p className="max-w-xs text-[14px] leading-6 text-zinc-500 sm:pb-1">Abrí cualquiera para ver el detalle.</p>
+        <Link to="/proyectos" className="btn-ghost group self-start sm:self-auto">
+          Ver todos los proyectos
+          <span className="ml-2 transition group-hover:translate-x-0.5">&rarr;</span>
+        </Link>
       </div>
 
       <div className="mt-12 grid gap-4 sm:mt-14 sm:gap-5 md:grid-cols-2">
-        {leadProjects.map((project) => (
-          <ImageCard key={project.id} project={project} onOpen={onOpenProject} wide />
-        ))}
-        {restWithImage.map((project) => (
+        {lead && <ImageCard project={lead} onOpen={onOpenProject} wide />}
+        {rest.map((project) => (
           <ImageCard key={project.id} project={project} onOpen={onOpenProject} />
         ))}
-        {restWithoutImage.map((project) => (
-          <LogoCard key={project.id} project={project} onOpen={onOpenProject} />
-        ))}
-        <div className="md:col-span-2">
-          <FlagshipCard onOpen={onOpenProject} />
-        </div>
       </div>
     </section>
   );

@@ -24,7 +24,7 @@ const VOICES = [
   },
 ];
 
-function Voices() {
+function Voices({ limit }) {
   const rootRef = useRef(null);
   useReveal(rootRef);
 
@@ -37,7 +37,7 @@ function Voices() {
       </h2>
 
       <ul className="mt-16">
-        {VOICES.map((voice) => (
+        {(limit ? VOICES.slice(0, limit) : VOICES).map((voice) => (
           <li
             key={voice.name}
             className="reveal grid gap-6 border-t border-white/10 py-10 sm:py-14 lg:grid-cols-[16rem_1fr] lg:gap-16"

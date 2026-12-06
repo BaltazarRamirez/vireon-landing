@@ -6,6 +6,7 @@ import vidaplenaDashboard from "../../assets/projects/vidaplena-dashboard.jpg";
 import { useReveal } from "../../hooks/useReveal";
 import ScaledFrame from "./ScaledFrame";
 import DemoLoading from "../demos/DemoLoading";
+import DemoPreviewOverlay from "../demos/DemoPreviewOverlay";
 import { demos } from "../demos/registry";
 
 const NeumaconDemo = demos.neumacon;
@@ -28,6 +29,8 @@ function ProductShowcase() {
   const rootRef = useRef(null);
   const [activeId, setActiveId] = useState(SYSTEMS[0].id);
   const active = SYSTEMS.find((system) => system.id === activeId);
+  // La demo arranca tapada con "Vista previa" para no trabar el scroll al pasar por encima.
+  const [demoOn, setDemoOn] = useState(false);
 
   useReveal(rootRef);
 
@@ -82,13 +85,14 @@ function ProductShowcase() {
           </div>
 
           {active.Demo ? (
-            <Suspense
-              fallback={<DemoLoading client={active.client} />}
-            >
-              <ScaledFrame width={1280} height={800}>
-                <active.Demo />
-              </ScaledFrame>
-            </Suspense>
+            <div className="relative">
+              <Suspense fallback={<DemoLoading client={active.client} />}>
+                <ScaledFrame width={1280} height={800}>
+                  <active.Demo />
+                </ScaledFrame>
+              </Suspense>
+              {!demoOn && <DemoPreviewOverlay client={active.client} onActivate={() => setDemoOn(true)} large />}
+            </div>
           ) : (
             <div className="relative grid aspect-[16/10]">
               {SYSTEMS.filter((system) => !system.Demo).map((system) => (

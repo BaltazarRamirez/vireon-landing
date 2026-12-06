@@ -4,6 +4,7 @@ import { projectScreens } from "../../data/screens";
 import { useGsap } from "../../hooks/useGsap";
 import { countUp } from "../../lib/gsap";
 import DemoLoading from "../demos/DemoLoading";
+import DemoPreviewOverlay from "../demos/DemoPreviewOverlay";
 import { demos } from "../demos/registry";
 import AppScreen from "./AppScreen";
 import ScaledFrame from "./ScaledFrame";
@@ -184,24 +185,7 @@ function CaseVisual({ item }) {
 
         {/* Vista previa: velo gris por encima hasta que la persona decide usar la
             demo, así la página se scrollea sin quedar "atrapada" adentro. */}
-        {item.Demo && !active ? (
-          <button
-            type="button"
-            onClick={() => setActive(true)}
-            className="group absolute inset-0 z-20 grid cursor-pointer place-items-center rounded-[inherit] bg-zinc-900/45 backdrop-blur-[2px] backdrop-grayscale-[60%] transition hover:bg-zinc-900/30"
-            aria-label={`Probar la demo de ${item.project.name}`}
-          >
-            <span className="flex flex-col items-center gap-3">
-              <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-zinc-300 uppercase sm:text-[11px]">
-                Vista previa
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black shadow-2xl transition group-hover:scale-[1.03] sm:px-6 sm:py-3 sm:text-[15px]">
-                Probar la demo
-                <span className="text-blue-600">&rarr;</span>
-              </span>
-            </span>
-          </button>
-        ) : null}
+        {item.Demo && !active ? <DemoPreviewOverlay client={item.project.name} onActivate={() => setActive(true)} /> : null}
       </div>
     </div>
   );

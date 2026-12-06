@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import HeroSection from "../components/HeroSection";
-import About from "../components/landing/About";
 import Faq from "../components/landing/Faq";
 import FinalCta from "../components/landing/FinalCta";
 import LogoStrip from "../components/landing/LogoStrip";
-import Process from "../components/landing/Process";
+import ProcessSummary from "../components/landing/ProcessSummary";
 import Services from "../components/landing/Services";
 import Showcase from "../components/landing/Showcase";
-import SystemReveal from "../components/landing/SystemReveal";
 import Voices from "../components/landing/Voices";
 import WhyVireon from "../components/landing/WhyVireon";
-import CtaBand from "../components/landing/CtaBand";
 import ProductShowcase from "../components/landing/ProductShowcase";
 import SectionDivider from "../components/landing/SectionDivider";
 import ProjectModal from "../components/ProjectModal";
@@ -52,22 +49,19 @@ function LandingPage({ onSectionNav }) {
 
   return (
     <>
-      {/* Orden: portada + vitrina del sistema, logos, comparativa, casos y
-          testimonios, servicios, proceso, equipo, preguntas y cierre. */}
+      {/* Scroll principal corto: qué hacemos, que es real y cómo contactarnos.
+          El proceso completo está en /como-trabajamos, el equipo en /nosotros
+          y todos los casos en /proyectos. */}
       <HeroSection />
       {showDemos && <ProductShowcase />}
       <LogoStrip />
       <SectionDivider />
-      <WhyVireon />
       <Showcase onOpenProject={setSelectedProject} />
-      <Voices />
-      <CtaBand />
+      <WhyVireon />
+      <Voices limit={2} />
       <Services />
-      <SystemReveal />
       <SectionDivider />
-      <Process />
-      <About />
-      <SectionDivider />
+      <ProcessSummary />
       <Faq />
       <FinalCta />
 

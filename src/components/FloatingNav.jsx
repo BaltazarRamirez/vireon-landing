@@ -37,7 +37,7 @@ function FloatingNav({ onSectionNav }) {
   const closeMenu = () => setMenuOpen(false);
 
   useMotionValueEvent(scrollY, "change", (value) => {
-    const threshold = location.pathname === "/proyectos" ? 140 : 360;
+    const threshold = location.pathname !== "/" ? 140 : 360;
     setVisible(menuOpen || value > threshold);
   });
 

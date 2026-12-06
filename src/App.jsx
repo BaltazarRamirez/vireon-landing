@@ -12,6 +12,8 @@ import SmoothScroll from "./components/SmoothScroll";
 import WhatsAppFloat from "./components/WhatsAppFloat";
 import { scrollToSectionWhenReady } from "./lib/scrollToSection";
 import LandingPage from "./pages/LandingPage";
+import AboutPage from "./pages/AboutPage";
+import HowWeWorkPage from "./pages/HowWeWorkPage";
 import ProjectsPage from "./pages/ProjectsPage";
 
 function resetScroll(lenis) {
@@ -117,6 +119,14 @@ function AppShell() {
             <Route
               path="/proyectos"
               element={<ProjectsPage onSectionNav={goToSection} />}
+            />
+            <Route
+              path="/como-trabajamos"
+              element={<HowWeWorkPage onSectionNav={goToSection} />}
+            />
+            <Route
+              path="/nosotros"
+              element={<AboutPage onSectionNav={goToSection} />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
