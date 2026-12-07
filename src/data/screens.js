@@ -160,7 +160,7 @@ export const projectScreens = {
         ["Mañana", "D. Ruiz", "2.140", "$ 1.846.500", ["Abierto", "info"]],
         ["Noche", "F. Paz", "1.380", "$ 1.192.300", ["Cerrado", "ok"]],
         ["Tarde", "C. Díaz", "2.610", "$ 2.254.800", ["Cerrado", "ok"]],
-        ["Mañana", "D. Ruiz", "1.980", "$ 1.709.900", ["Cerrado", "ok"]],
+        ["Ayer mañana", "L. Pérez", "1.980", "$ 1.709.900", ["Cerrado", "ok"]],
         ["Noche", "M. Soria", "1.120", "$ 967.400", ["Diferencia", "warn"]],
       ],
     },

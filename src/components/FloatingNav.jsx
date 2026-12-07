@@ -92,7 +92,7 @@ function FloatingNav({ onSectionNav }) {
   };
 
   const linkClass =
-    "rounded-full px-3 py-1.5 text-[13px] text-zinc-400 transition hover:text-white data-[active=true]:bg-white/10 data-[active=true]:text-white";
+    "rounded-full px-2.5 py-1.5 text-[13px] whitespace-nowrap text-zinc-400 transition hover:text-white data-[active=true]:bg-white/10 data-[active=true]:text-white xl:px-3";
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
@@ -101,7 +101,7 @@ function FloatingNav({ onSectionNav }) {
           <motion.nav
             ref={navRef}
             key="floating-nav"
-            className="pointer-events-auto w-full max-w-3xl"
+            className="pointer-events-auto w-full max-w-[56rem]"
             initial={reduceMotion ? false : { y: -18, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={reduceMotion ? undefined : { y: -18, opacity: 0 }}

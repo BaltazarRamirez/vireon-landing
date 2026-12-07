@@ -15,6 +15,7 @@ import LandingPage from "./pages/LandingPage";
 import AboutPage from "./pages/AboutPage";
 import HowWeWorkPage from "./pages/HowWeWorkPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import UpcomingPage from "./pages/UpcomingPage";
 
 function resetScroll(lenis) {
   if (lenis) {
@@ -127,6 +128,10 @@ function AppShell() {
             <Route
               path="/nosotros"
               element={<AboutPage onSectionNav={goToSection} />}
+            />
+            <Route
+              path="/proximamente"
+              element={<UpcomingPage onSectionNav={goToSection} />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

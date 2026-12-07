@@ -15,7 +15,7 @@ function HowWeWorkPage({ onSectionNav }) {
       <PageHero
         eyebrow="Cómo trabajamos"
         title="Primero entendemos tu negocio."
-        muted="Después construimos el sistema"
+        muted={<>Después construimos el sistema<span className="text-blue-500">.</span></>}
         lede="Por etapas cortas, con avances que podés probar. Entre 1 y 5 meses según el alcance, y con soporte después de la entrega."
       />
       <Process />

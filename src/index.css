@@ -854,6 +854,21 @@ a {
   }
 }
 
+/* Páginas internas: el mismo planeta de la portada, en una franja más baja. */
+.ph-root {
+  background: linear-gradient(180deg, #000 0%, #000 40%, #030a1f 75%, #071637 100%);
+}
+
+.ph-root .hp-planet {
+  top: 84%;
+}
+
+@media (min-width: 1024px) {
+  .ph-root .hp-planet {
+    top: 78%;
+  }
+}
+
 /* Manchas de color que giran lento: solo transform, barato para la GPU. */
 .hp-swirl {
   position: absolute;
@@ -1044,5 +1059,175 @@ a {
   .spin-slow,
   .spin-slower {
     animation: none;
+  }
+}
+
+/* ---------- Próximamente: ilustraciones animadas ---------- */
+/* Todo arranca cuando la tarjeta entra en pantalla (.up-on, ver UpcomingPage). */
+
+/* Escáner RFID: el lector entra, se encienden las etiquetas, salen las ondas
+   y cada etiqueta se marca "leída" cuando la onda la alcanza. Ciclo de 6 s. */
+.up-reader,
+.up-tag,
+.up-screen {
+  opacity: 0;
+}
+
+.up-on .up-reader {
+  animation: up-slide-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.up-on .up-screen {
+  animation: up-fade-in 0.5s ease-out 0.7s both;
+}
+
+.up-on .up-tag {
+  animation: up-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(0.5s + var(--i) * 0.06s);
+}
+
+.up-wave {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.up-on .up-wave {
+  animation: up-wave 2s ease-out infinite;
+  animation-delay: calc(1.4s + var(--w) * 0.66s);
+}
+
+.up-tag-hit {
+  opacity: 0;
+}
+
+.up-on .up-tag-hit {
+  animation: up-hit 6s ease-out infinite;
+  animation-delay: calc(1.6s + var(--c) * 0.35s);
+}
+
+@keyframes up-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes up-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes up-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes up-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes up-hit {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  10%,
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Factura: se arma línea por línea, aparece el total y el sello "Emitida". */
+.up-line,
+.up-total,
+.up-stamp,
+.up-paper {
+  opacity: 0;
+}
+
+.up-on .up-paper {
+  animation: up-pop 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.up-on .up-line {
+  animation: up-line 0.6s ease-out both;
+  animation-delay: calc(0.5s + var(--i) * 0.18s);
+  transform-origin: left center;
+}
+
+.up-on .up-total {
+  animation: up-fade-in 0.5s ease-out 1.4s both;
+}
+
+.up-on .up-stamp {
+  animation: up-stamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s both;
+}
+
+@keyframes up-line {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes up-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .up-reader,
+  .up-tag,
+  .up-screen,
+  .up-line,
+  .up-total,
+  .up-stamp,
+  .up-paper {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .up-wave,
+  .up-tag-hit {
+    animation: none !important;
   }
 }

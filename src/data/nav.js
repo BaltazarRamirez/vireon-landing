@@ -6,4 +6,5 @@ export const navItems = [
   { label: "Servicios", type: "section", id: "servicios" },
   { label: "Cómo trabajamos", type: "route", to: "/como-trabajamos" },
   { label: "Nosotros", type: "route", to: "/nosotros" },
+  { label: "Próximamente", type: "route", to: "/proximamente" },
 ];

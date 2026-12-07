@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import HeroSection from "../components/HeroSection";
+import DiagnosisLink from "../components/landing/DiagnosisLink";
 import Faq from "../components/landing/Faq";
 import FinalCta from "../components/landing/FinalCta";
 import LogoStrip from "../components/landing/LogoStrip";
@@ -49,17 +50,18 @@ function LandingPage({ onSectionNav }) {
 
   return (
     <>
-      {/* Scroll principal corto: qué hacemos, que es real y cómo contactarnos.
-          El proceso completo está en /como-trabajamos, el equipo en /nosotros
-          y todos los casos en /proyectos. */}
+      {/* Orden de la principal: qué hacemos → que es real → por qué nosotros →
+          cómo arrancamos → escribinos. El proceso completo está en
+          /como-trabajamos, el equipo en /nosotros y todos los casos en /proyectos. */}
       <HeroSection />
-      {showDemos && <ProductShowcase />}
       <LogoStrip />
+      {showDemos && <ProductShowcase />}
+      <Services />
       <SectionDivider />
       <Showcase onOpenProject={setSelectedProject} />
-      <WhyVireon />
       <Voices limit={2} />
-      <Services />
+      <DiagnosisLink />
+      <WhyVireon />
       <SectionDivider />
       <ProcessSummary />
       <Faq />

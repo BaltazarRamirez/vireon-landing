@@ -13,7 +13,7 @@ function AboutPage({ onSectionNav }) {
       <PageHero
         eyebrow="Nosotros"
         title="Una empresa tecnológica"
-        muted="que entiende de negocios"
+        muted={<>que entiende de negocios<span className="text-blue-500">.</span></>}
         lede="Somos VIREON, desde Concepción, Tucumán. Desarrollamos software a medida y productos propios para PyMEs."
       />
       <About />
