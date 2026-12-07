@@ -1166,51 +1166,245 @@ a {
   }
 }
 
-/* Factura: se arma línea por línea, aparece el total y el sello "Emitida". */
-.up-line,
-.up-total,
-.up-stamp,
-.up-paper {
+/* Cámaras: entra una persona, se marca el movimiento y llega el aviso. Ciclo de 8 s. */
+.cam-person {
+  transform: translate(620px, 0);
+}
+
+.up-on .cam-person {
+  animation: cam-walk 8s ease-in-out infinite;
+}
+
+.cam-box,
+.cam-alert {
   opacity: 0;
 }
 
-.up-on .up-paper {
-  animation: up-pop 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+.up-on .cam-box {
+  animation: cam-box 8s ease-out infinite;
 }
 
-.up-on .up-line {
-  animation: up-line 0.6s ease-out both;
-  animation-delay: calc(0.5s + var(--i) * 0.18s);
+.up-on .cam-alert {
+  animation: cam-alert 8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.up-on .cam-rec {
+  animation: cam-rec 1.2s steps(2) infinite;
+}
+
+@keyframes cam-walk {
+  0% {
+    transform: translate(620px, 0);
+  }
+  32%,
+  78% {
+    transform: translate(330px, 0);
+  }
+  96%,
+  100% {
+    transform: translate(620px, 0);
+  }
+}
+
+@keyframes cam-box {
+  0%,
+  33% {
+    opacity: 0;
+  }
+  37%,
+  76% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cam-alert {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(372px, 6px) scale(0.85);
+  }
+  45%,
+  78% {
+    opacity: 1;
+    transform: translate(372px, 26px) scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: translate(372px, 26px) scale(1);
+  }
+}
+
+@keyframes cam-rec {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Escáner RFID (página propia): llega el camión, descarga las cajas al
+   depósito, aparece el lector y lee todas las etiquetas. Ciclo de 10 s.
+   Todo arranca con .rf-on (cuando la escena entra en pantalla). */
+.rf-truck {
+  transform: translateX(-900px);
+}
+
+.rf-on .rf-truck {
+  animation: rf-truck 10s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.rf-box {
+  opacity: 0;
+}
+
+.rf-on .rf-box {
+  animation: rf-box 10s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.24s);
+}
+
+.rf-scanner,
+.rf-wave,
+.rf-hit {
+  opacity: 0;
+}
+
+.rf-on .rf-scanner {
+  animation: rf-scanner 10s ease-out infinite;
+}
+
+.rf-wave {
+  transform-box: fill-box;
   transform-origin: left center;
 }
 
-.up-on .up-total {
-  animation: up-fade-in 0.5s ease-out 1.4s both;
+.rf-on .rf-wave {
+  animation: rf-wave 10s ease-out infinite;
+  animation-delay: calc(var(--w) * 0.45s);
 }
 
-.up-on .up-stamp {
-  animation: up-stamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s both;
+.rf-on .rf-hit {
+  animation: rf-hit 10s ease-out infinite;
+  animation-delay: calc(var(--c) * 0.28s);
 }
 
-@keyframes up-line {
-  from {
+.rf-on .rf-wheel {
+  animation: rf-wheel 10s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes rf-truck {
+  0% {
+    transform: translateX(-900px);
+  }
+  17% {
+    transform: translateX(10px);
+  }
+  20%,
+  62% {
+    transform: translateX(0);
+  }
+  76%,
+  100% {
+    transform: translateX(-900px);
+  }
+}
+
+@keyframes rf-wheel {
+  0% {
+    transform: rotate(0deg);
+  }
+  20%,
+  62% {
+    transform: rotate(900deg);
+  }
+  76%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rf-box {
+  0%,
+  21% {
     opacity: 0;
-    transform: scaleX(0);
+    transform: translate(var(--dx), var(--dy)) scale(0.55);
   }
-  to {
+  22% {
     opacity: 1;
-    transform: none;
+  }
+  25% {
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 - 110px)) scale(0.85);
+  }
+  28% {
+    transform: translate(0, 0) scale(1);
+  }
+  29.5% {
+    transform: translate(0, -8px) scale(1);
+  }
+  31%,
+  88% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
   }
 }
 
-@keyframes up-stamp {
-  from {
+@keyframes rf-scanner {
+  0%,
+  60% {
     opacity: 0;
-    transform: scale(1.8) rotate(-12deg);
+    transform: translateY(24px);
   }
-  to {
+  64%,
+  90% {
     opacity: 1;
-    transform: rotate(-8deg);
+    transform: translateY(0);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rf-wave {
+  0%,
+  65% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  67% {
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes rf-hit {
+  0%,
+  68% {
+    opacity: 0;
+  }
+  71%,
+  89% {
+    opacity: 1;
+  }
+  93%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1218,16 +1412,28 @@ a {
   .up-reader,
   .up-tag,
   .up-screen,
-  .up-line,
-  .up-total,
-  .up-stamp,
-  .up-paper {
+  .rf-box,
+  .rf-scanner,
+  .cam-box,
+  .cam-alert {
     opacity: 1 !important;
     animation: none !important;
   }
 
+  .rf-truck,
+  .rf-box {
+    transform: none !important;
+  }
+
+  .cam-person {
+    animation: none !important;
+    transform: translate(330px, 0) !important;
+  }
+
   .up-wave,
-  .up-tag-hit {
+  .up-tag-hit,
+  .rf-wave,
+  .rf-hit {
     animation: none !important;
   }
 }

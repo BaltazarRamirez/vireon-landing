@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import FinalCta from "../components/landing/FinalCta";
 import PageHero from "../components/landing/PageHero";
 import SiteFooter from "../components/SiteFooter";
-import { WHATSAPP_NUMBER } from "../components/WhatsAppFloat";
-import { upcomingProducts } from "../data/upcoming";
+import { notifyUrl, upcomingProducts } from "../data/upcoming";
+import { useInView } from "../hooks/useInView";
 import { usePageScrollRefresh } from "../hooks/usePageScrollRefresh";
-
-const notifyUrl = (name) =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola VIREON, quiero que me avisen cuando salga ${name}.`)}`;
 
 // Ilustraciones hechas en código (sin imágenes de banco ni render de IA).
 // Se animan al entrar en pantalla: ver las clases .up-* en index.css.
@@ -18,31 +16,32 @@ const CYCLE_MS = 6000;
 
 // Contador del lector sincronizado con las ondas: cada columna de etiquetas
 // se "lee" cuando la onda la alcanza (mismos tiempos que el CSS).
-function useReadCount(on) {
+function useReadCount(on, svgRef) {
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!on) return undefined;
-    const start = performance.now();
+    // Lee el tiempo de cada animación de columna: el contador sigue a lo que
+    // se ve aunque la pestaña haya quedado en segundo plano.
     const timer = setInterval(() => {
-      const elapsed = performance.now() - start - 1600;
-      // Una columna cuenta como leída mientras su etiqueta está encendida
-      // (entre el 6 % y el 78 % de su propio ciclo, como en @keyframes up-hit).
       let cols = 0;
-      for (let c = 0; c < TAG_COLS; c += 1) {
-        const local = elapsed - c * 350;
-        if (local < 0) continue;
+      svgRef.current?.querySelectorAll(".up-tag-hit[data-row='0']").forEach((el, c) => {
+        const anim = el.getAnimations?.()[0];
+        if (!anim || anim.currentTime == null) return;
+        const local = Number(anim.currentTime) - (1600 + c * 350);
+        if (local < 0) return;
         const phase = (local % CYCLE_MS) / CYCLE_MS;
         if (phase >= 0.06 && phase < 0.78) cols += 1;
-      }
+      });
       setCount(cols * TAG_ROWS);
     }, 100);
     return () => clearInterval(timer);
-  }, [on]);
+  }, [on, svgRef]);
   return count;
 }
 
 function RfidVisual({ on }) {
-  const count = useReadCount(on);
+  const svgRef = useRef(null);
+  const count = useReadCount(on, svgRef);
   const total = TAG_COLS * TAG_ROWS;
   const tags = [];
   for (let c = 0; c < TAG_COLS; c += 1) {
@@ -50,7 +49,7 @@ function RfidVisual({ on }) {
   }
 
   return (
-    <svg viewBox="0 0 560 300" className="h-full w-full" role="img" aria-label="Lector RFID leyendo etiquetas de un depósito">
+    <svg ref={svgRef} viewBox="0 0 560 300" className="h-full w-full" role="img" aria-label="Lector RFID leyendo etiquetas de un depósito">
       <defs>
         <linearGradient id="up-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#27272a" />
@@ -94,7 +93,7 @@ function RfidVisual({ on }) {
               <rect x="27" y="12" width="15" height="3" rx="1.5" fill="#3f3f46" />
               <rect x="27" y="19" width="10" height="3" rx="1.5" fill="#3f3f46" />
             </g>
-            <g className="up-tag-hit" style={{ "--c": c }}>
+            <g className="up-tag-hit" data-row={r} style={{ "--c": c }}>
               <rect width="50" height="34" rx="7" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" />
               <path d="M18 17 L23 22 L33 12" fill="none" stroke="#93c5fd" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </g>
@@ -105,54 +104,58 @@ function RfidVisual({ on }) {
   );
 }
 
-function InvoiceVisual() {
+// Cámara en una esquina que mira el local: la zona vigilada se recorre y,
+// cuando aparece movimiento fuera de horario, se marca y llega el aviso.
+function CameraVisual() {
   return (
-    <div className="relative grid h-full place-items-center">
-      <div className="up-paper relative w-64 rounded-2xl border border-white/15 bg-zinc-900/95 p-5 shadow-[0_30px_80px_-30px_rgba(59,130,246,0.55)]">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold tracking-[0.2em] text-zinc-300">FACTURA</span>
-          <span className="text-[10px] text-zinc-500">Venta #1248</span>
-        </div>
-        <div className="mt-5 space-y-2.5">
-          {[78, 58, 70, 46].map((width, index) => (
-            <div key={index} className="up-line flex items-center justify-between gap-3" style={{ "--i": index }}>
-              <span className="h-1.5 rounded-full bg-white/15" style={{ width: `${width}%` }} />
-              <span className="h-1.5 w-9 rounded-full bg-white/25" />
-            </div>
-          ))}
-        </div>
-        <div className="up-total mt-5 flex items-center justify-between border-t border-white/10 pt-3">
-          <span className="text-[11px] text-zinc-500">Total</span>
-          <span className="h-2.5 w-20 rounded-full bg-white/80" />
-        </div>
-        <span className="up-stamp absolute -right-4 -bottom-4 rounded-lg border-2 border-blue-400 bg-black/80 px-3 py-1 text-[12px] font-bold tracking-[0.18em] text-blue-300 uppercase">
-          Emitida
-        </span>
-      </div>
-    </div>
+    <svg viewBox="0 0 560 300" className="h-full w-full" role="img" aria-label="Cámara que detecta movimiento y envía un aviso al celular">
+      <path d="M95 60 L520 150 L520 290 L60 290 Z" className="cam-cone" fill="url(#cam-cone)" />
+      <defs>
+        <linearGradient id="cam-cone" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0" stopColor="#3b82f6" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#3b82f6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Piso del local */}
+      <path d="M40 290 L540 290" stroke="rgba(255,255,255,0.1)" />
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={250 + i * 90} y={205} width="62" height="85" rx="6" fill="#111113" stroke="rgba(255,255,255,0.12)" />
+      ))}
+      {/* Persona que entra */}
+      <g className="cam-person">
+        <circle cx="0" cy="196" r="13" fill="#52525b" />
+        <rect x="-15" y="212" width="30" height="58" rx="12" fill="#3f3f46" />
+        <rect x="-12" y="266" width="9" height="24" rx="4" fill="#3f3f46" />
+        <rect x="3" y="266" width="9" height="24" rx="4" fill="#3f3f46" />
+        <g className="cam-box">
+          <rect x="-30" y="176" width="60" height="118" rx="4" fill="none" stroke="#60a5fa" strokeWidth="2" strokeDasharray="7 5" />
+          <rect x="-30" y="156" width="74" height="17" rx="4" fill="#2563eb" />
+          <text x="-24" y="168" fill="#fff" fontSize="10" fontWeight="600" fontFamily="system-ui, sans-serif">
+            Movimiento
+          </text>
+        </g>
+      </g>
+      {/* Cámara */}
+      <g>
+        <rect x="40" y="34" width="8" height="34" rx="3" fill="#3f3f46" />
+        <rect x="44" y="40" width="70" height="34" rx="10" fill="#27272a" stroke="rgba(255,255,255,0.18)" />
+        <circle cx="102" cy="57" r="10" fill="#0a0a0b" stroke="#3b82f6" strokeWidth="2" />
+        <circle cx="102" cy="57" r="3.5" fill="#60a5fa" />
+        <circle className="cam-rec" cx="56" cy="50" r="3" fill="#ef4444" />
+      </g>
+      {/* Aviso en el celular */}
+      <g className="cam-alert" transform="translate(372 26)">
+        <rect width="168" height="58" rx="12" fill="#18181b" stroke="rgba(255,255,255,0.16)" />
+        <circle cx="22" cy="29" r="9" fill="#2563eb" />
+        <text x="40" y="25" fill="#fff" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">
+          Movimiento en el local
+        </text>
+        <text x="40" y="41" fill="#a1a1aa" fontSize="10" fontFamily="system-ui, sans-serif">
+          23:42 · fuera de horario
+        </text>
+      </g>
+    </svg>
   );
-}
-
-// Activa la animación cuando la tarjeta entra en pantalla (una sola vez).
-function useInView() {
-  const ref = useRef(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || on) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setOn(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [on]);
-  return [ref, on];
 }
 
 function ProductCard({ product, reversed }) {
@@ -178,16 +181,24 @@ function ProductCard({ product, reversed }) {
             </li>
           ))}
         </ul>
-        <a href={notifyUrl(product.name)} target="_blank" rel="noreferrer" className="btn-ghost group mt-8 self-start">
-          Avisame cuando salga
-          <span className="ml-2 transition group-hover:translate-x-0.5">&rarr;</span>
-        </a>
+        <div className="mt-8 flex flex-wrap gap-3">
+          {product.detailPath && (
+            <Link to={product.detailPath} className="btn-primary group">
+              Ver cómo funciona
+              <span className="ml-2 transition group-hover:translate-x-0.5">&rarr;</span>
+            </Link>
+          )}
+          <a href={notifyUrl(product.name)} target="_blank" rel="noreferrer" className="btn-ghost group">
+            Avisame cuando salga
+            <span className="ml-2 transition group-hover:translate-x-0.5">&rarr;</span>
+          </a>
+        </div>
       </div>
     </article>
   );
 }
 
-const VISUALS = { rfid: RfidVisual, factura: InvoiceVisual };
+const VISUALS = { rfid: RfidVisual, camaras: CameraVisual };
 
 function UpcomingPage({ onSectionNav }) {
   usePageScrollRefresh();
