@@ -16,6 +16,15 @@ export const upcomingProducts = [
     ],
     visual: "rfid",
     detailPath: "/proximamente/rfid",
+    page: {
+      title: "Llega la mercadería.",
+      muted: "El stock se actualiza solo",
+      steps: [
+        { title: "Llega la mercadería", text: "El camión descarga y las cajas entran al depósito con su etiqueta RFID." },
+        { title: "Se lee todo junto", text: "Con el lector pasás frente a los estantes y se leen todas las etiquetas a la vez." },
+        { title: "El stock se actualiza solo", text: "La recepción queda cargada en tu sistema VIREON, sin contar caja por caja." },
+      ],
+    },
   },
   {
     id: "camaras",
@@ -28,6 +37,16 @@ export const upcomingProducts = [
       "Pensadas para sumarse a tu sistema VIREON",
     ],
     visual: "camaras",
+    detailPath: "/proximamente/camaras",
+    page: {
+      title: "Tu negocio cerró.",
+      muted: "Las cámaras siguen atentas",
+      steps: [
+        { title: "Detectan movimiento", text: "Si alguien entra fuera de horario, la cámara lo marca en el momento." },
+        { title: "Te llega el aviso", text: "Recibís la notificación en el celular con el video en vivo de esa cámara." },
+        { title: "Decidís desde donde estés", text: "Avisás al encargado o lo descartás, sin tener que ir al local." },
+      ],
+    },
   },
 ];
 

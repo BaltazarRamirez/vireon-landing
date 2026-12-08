@@ -100,9 +100,9 @@ function ImageCard({ project, onOpen, wide = false }) {
   );
 }
 
-// En la principal van solo tres casos (el más visual primero, a lo ancho);
+// En la principal van solo tres casos (el primero a lo ancho);
 // el resto está en /proyectos.
-const HOME_CASES = ["la-sazon", "neumacon", "vida-plena"];
+const HOME_CASES = ["vida-plena", "neumacon", "llorens-group"];
 
 function Showcase({ onOpenProject }) {
   const rootRef = useRef(null);

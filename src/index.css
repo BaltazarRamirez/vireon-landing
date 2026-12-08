@@ -1437,3 +1437,143 @@ a {
     animation: none !important;
   }
 }
+
+/* Cámaras inteligentes (página propia): local cerrado de noche, se abre la
+   puerta del depósito, entra alguien, la cámara lo marca y llega el aviso al
+   celular con el video en vivo. Ciclo de 10 s; todo arranca con .cs-on. */
+.cs-door {
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+
+.cs-on .cs-door {
+  animation: cs-door 10s ease-in-out infinite;
+}
+
+.cs-person {
+  opacity: 0;
+}
+
+.cs-on .cs-person {
+  animation: cs-walk 10s ease-in-out infinite;
+}
+
+.cs-on .cs-step {
+  animation: cs-bob 0.5s ease-in-out infinite;
+}
+
+.cs-detect,
+.cs-ping {
+  opacity: 0;
+}
+
+.cs-on .cs-detect {
+  animation: cs-detect 10s ease-out infinite;
+}
+
+.cs-on .cs-ping {
+  animation: cs-ping 10s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cs-on .cs-rec {
+  animation: cam-rec 1.2s steps(2) infinite;
+}
+
+@keyframes cs-door {
+  0%,
+  14% {
+    transform: scaleX(1);
+  }
+  20%,
+  82% {
+    transform: scaleX(0.12);
+  }
+  90%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cs-walk {
+  0%,
+  19% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  22% {
+    opacity: 1;
+    transform: translateX(-20px);
+  }
+  52%,
+  70% {
+    opacity: 1;
+    transform: translateX(-290px);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(-10px);
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cs-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes cs-detect {
+  0%,
+  29% {
+    opacity: 0;
+  }
+  32%,
+  84% {
+    opacity: 1;
+  }
+  87%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-ping {
+  0%,
+  31% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  33% {
+    opacity: 0.9;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-person,
+  .cs-detect {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: translateX(-290px) !important;
+  }
+
+  .cs-detect {
+    transform: none !important;
+  }
+
+  .cs-door,
+  .cs-ping,
+  .cs-step {
+    animation: none !important;
+  }
+}

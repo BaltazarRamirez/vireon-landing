@@ -15,7 +15,7 @@ import LandingPage from "./pages/LandingPage";
 import AboutPage from "./pages/AboutPage";
 import HowWeWorkPage from "./pages/HowWeWorkPage";
 import ProjectsPage from "./pages/ProjectsPage";
-import RfidPage from "./pages/RfidPage";
+import UpcomingDetailPage from "./pages/UpcomingDetailPage";
 import UpcomingPage from "./pages/UpcomingPage";
 
 function resetScroll(lenis) {
@@ -135,8 +135,8 @@ function AppShell() {
               element={<UpcomingPage onSectionNav={goToSection} />}
             />
             <Route
-              path="/proximamente/rfid"
-              element={<RfidPage onSectionNav={goToSection} />}
+              path="/proximamente/:productId"
+              element={<UpcomingDetailPage onSectionNav={goToSection} />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
