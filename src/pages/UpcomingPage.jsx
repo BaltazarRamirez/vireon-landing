@@ -207,8 +207,7 @@ function UpcomingPage({ onSectionNav }) {
     <>
       <PageHero
         eyebrow="Próximamente"
-        title="Lo próximo de VIREON."
-        muted={<>Productos para que tu sistema haga más<span className="text-blue-500">.</span></>}
+        title={<>Productos para que tu sistema haga más<span className="text-blue-500">.</span></>}
         lede="Estamos desarrollando herramientas propias que se suman a los sistemas que ya usan nuestros clientes."
       />
 
